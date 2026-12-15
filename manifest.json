@@ -1,11 +1,11 @@
 {
-  "name": "GAIN MODE \u00d7 BIGG",
-  "short_name": "Training",
+  "name": "AXIOM Training",
+  "short_name": "AXIOM",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#101715",
-  "theme_color": "#101715",
+  "background_color": "#080d16",
+  "theme_color": "#080d16",
   "icons": [
     {
       "src": "icon-192.png",
