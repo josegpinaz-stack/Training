@@ -24,6 +24,50 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.goto(f'http://127.0.0.1:{server.server_port}/Training/')
     assert not errors,errors
     p.wait_for_function('!!navigator.serviceWorker.controller')
+    p.click('#profileLink',timeout=3000)
+    p.fill('[name=nickname]','Ana')
+    p.fill('[name=age]','34')
+    p.fill('[name=weight]','67.5')
+    p.fill('[name=height]','172')
+    p.fill('[name=notes]','Evitar sentadillas')
+    p.select_option('#baseChoices [name=goal]','HYROX')
+    p.select_option('#pickMove','Air Squats')
+    p.click('#avoid')
+    p.select_option('#pickMove','DB Row')
+    p.click('#prefer')
+    p.click('#addMark')
+    p.locator('#benchmarks input').first.fill('5 km')
+    p.locator('#benchmarks input').last.fill('23 min')
+    p.evaluate("document.querySelectorAll('#trainingDays button')[(new Date().getDay()+6)%7].click()")
+    p.click('#athleteForm .primary')
+    assert p.evaluate("readProfile().weight===67.5 && favorites().includes('DB Row')"),errors
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    print(p.evaluate('''()=>{
+      const check=(v,msg)=>{if(!v)throw Error(msg)};
+      const now=new Date(),day=localDay(now),next=new Date(now),week=new Date(now);
+      next.setDate(next.getDate()+1);week.setDate(week.getDate()+7);
+      dailySession(now);dailySession(now);
+      const today=plans().filter(p=>p.autoDate===day);
+      check(today.length===1 && today[0].title.includes('HYROX'),'automatic');
+      check(!JSON.stringify(today[0].blocks).includes('Air Squats'),'exclusions');
+      dailySession(next);
+      check($('dailyCard').textContent.includes('Descanso'),'rest day');
+      dailySession(week);dailySession(week);
+      check(plans().filter(p=>p.autoDate===localDay(week)).length===1,'new week');
+      dailySession(now);
+      return 'automatic OK';
+    }'''))
+    p.click('#profileStatus button')
+    p.select_option('#preferences [name=minutes]','20')
+    assert p.evaluate("backupPayload().coach.marks[0].result==='23 min'")
+    p.click('#buildSession')
+    assert 'Air Squats' not in p.locator('#proposal').inner_text()
+    p.reload()
+    p.click('#tabs [data-go=home]')
+    p.click('#profileLink')
+    assert p.input_value('[name=notes]')=='Evitar sentadillas'
+    assert p.input_value('#baseChoices [name=minutes]')=='20'
+    p.click('#tabs [data-go=home]')
     p.click('#coachLink',timeout=3000)
     p.click('#buildSession',timeout=3000)
     assert p.locator('#proposal article').count()==4
@@ -59,15 +103,35 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.locator('#proposal button').first.click()
     p.locator('#proposal button').last.click()
     assert p.locator('#activeBlock').is_visible()
+    print(p.evaluate("""()=>{
+      const check=(v,msg)=>{if(!v) throw Error(msg)};
+      const now=new Date(), next=new Date();
+      next.setDate(now.getDate()+1);
+      const session={date:localDay(now),title:'Primera',blocks:[['A',600,2,60,['DB Row'],'rounds']]};
+      const batch=[session,{...session,title:'Segunda',date:localDay(next)}];
+      const count=plans().length;
+      $('routineInput').value=JSON.stringify({sessions:batch});
+      importPlan();importPlan();
+      check(plans().length===count+2 && $('dailyCard').textContent.includes('Primera'),'import');
+      const active=title;
+      dailySession(next);
+      check($('dailyCard').textContent.includes('Segunda')&&title===active,'rollover');
+      let rejected=false;
+      try{importSchedule([session,session])}catch{rejected=true}
+      check(rejected&&plans().length===count+2,'duplicate');
+      return 'calendar OK';
+    }"""))
     server.shutdown()
     server.server_close()
     ctx.set_offline(True)
     p.reload()
+    p.wait_for_selector('#dailyCard')
+    assert 'Primera' in p.locator('#dailyCard').inner_text()
     print(p.evaluate("""async()=>{
       library();
       const urls=new Set();
       for(const {name} of LIB){
-        const card=[...$('libraryResults').querySelectorAll('details')].find(el=>el.querySelector('summary').textContent===name);
+        const card=[...$('libraryResults').querySelectorAll('details')].find(el=>el.querySelector('summary').textContent.replace('★ ','')===name);
         const im=card?.querySelector('img');
         if(!im||infoCard(name,0,0).querySelector('img')?.src!==im.src)throw Error(name);
         await im.decode();urls.add(im.src);
@@ -80,5 +144,16 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       }
       if(urls.size!==62||plans().length===0)throw Error('catalog or plans');
       return [urls.size,await caches.keys()];
+    }"""))
+    print(p.evaluate("""()=>{
+      const next=new Date();
+      next.setDate(next.getDate()+14);
+      s.e=120;
+      const previous=title;
+      dailySession(next);
+      dailySession(next);
+      if(plans().filter(p=>p.autoDate===localDay(next)).length!==1 ||
+          title!==previous || s.e!==120 || !$('dailyCard').textContent.includes('en curso')) throw Error('offline session');
+      return 'offline automatic OK';
     }"""))
     assert not errors,errors
