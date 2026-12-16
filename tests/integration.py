@@ -57,7 +57,14 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       dailySession(now);
       return 'automatic OK';
     }'''))
+    p.select_option('#baseChoices [name=goal]','Perder grasa')
+    p.select_option('#baseChoices [name=minutes]','60')
+    p.click('#athleteForm .primary')
+    assert 'Perder grasa · 60 min' in p.locator('#dailyCard').text_content()
     p.click('#profileStatus button')
+    p.click('#buildSession')
+    assert 'por ronda' in p.locator('#proposal').inner_text()
+    assert 'Cardio moderado' in p.locator('#proposal').inner_text()
     p.select_option('#preferences [name=minutes]','20')
     assert p.evaluate("backupPayload().coach.marks[0].result==='23 min'")
     p.click('#buildSession')
@@ -70,7 +77,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.click('#tabs [data-go=home]')
     p.click('#coachLink',timeout=3000)
     p.click('#buildSession',timeout=3000)
-    assert p.locator('#proposal article').count()==4
+    assert p.locator('#proposal article').count()==5
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     print(p.evaluate("""()=>{
       const check=(v,msg)=>{if(!v) throw Error(msg)}
@@ -83,11 +90,16 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       check(loadGuide(log).includes('41,5') && loadGuide([{...log[0],rpe:10}]).includes('38,4'),'RPE');
       check(!loadGuide([{...log[0],rpe:0}]).includes('41,5'),'missing RPE');
       let count=0;
-      for(const minutes of [20,35,50]) for(const level of ['Inicial','Intermedio'])
-      for(const goal of ['Fuerza','Hipertrofia','Resistencia']) for(const energy of ['Baja','Normal'])
+      for(const minutes of [20,35,50,60]) for(const level of ['Inicial','Intermedio','Avanzado'])
+      for(const goal of ['Fuerza','Hipertrofia','Resistencia','HYROX','Perder grasa']) for(const energy of ['Baja','Normal'])
       for(const gear of ['Peso corporal','Mancuernas','Gimnasio']){
         const {plan}=makeSession(log,{minutes,level,goal,energy,gear},now);
         check(validPlan(plan) && plan.blocks.reduce((v,b)=>v+b[1],0)===60*minutes,'plan');
+        for(const [,seconds,rounds,rest,list] of plan.blocks.slice(1,3)){
+          const perMove=(seconds-rest*(rounds-1))/rounds/list.length;
+          check(perMove>=40 && perMove<=65,'round timing');
+        }
+        if(goal==='Perder grasa' && energy==='Normal') check(plan.blocks.some(b=>b[0]==='Cardio moderado'),'cardio');
         for(const v of plan.blocks.slice(1,3).flatMap(b=>b[4])){
           const x=lookup(v);
           check(x && (x.equipment==='Peso corporal'||energy!=='Baja'&&(gear==='Gimnasio'||gear===x.equipment)),v);
@@ -103,6 +115,10 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.locator('#proposal button').first.click()
     p.locator('#proposal button').last.click()
     assert p.locator('#activeBlock').is_visible()
+    p.once('dialog',lambda dialog: dialog.accept())
+    p.click('#next')
+    assert 'por ronda' in p.locator('#clockLabel').inner_text()
+    assert p.locator('#clock').inner_text() in p.locator('#clockLabel').inner_text()
     print(p.evaluate("""()=>{
       const check=(v,msg)=>{if(!v) throw Error(msg)};
       const now=new Date(), next=new Date();
