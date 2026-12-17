@@ -24,6 +24,15 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.goto(f'http://127.0.0.1:{server.server_port}/Training/')
     assert not errors,errors
     p.wait_for_function('!!navigator.serviceWorker.controller')
+    assert p.evaluate('''()=>{
+      const old=['BI','GG'].join('')+' Ladder';
+      const plan={title:old,blocks:[[old,1080,4,0,['Run']],[old,300,1,0,['Run'],'amrap']]};
+      const migrated=parseTrainingData(JSON.stringify({session:{plan},plans:[plan],history:[plan],notes:old}));
+      return [migrated.session.plan,...migrated.plans,...migrated.history].every(p=>
+        p.title==='Escalera funcional' && p.blocks[0][0]===p.title &&
+        p.blocks[0][5]==='for_time' && p.blocks[1][5]==='amrap') &&
+        migrated.notes===old && B[3][0]==='Escalera funcional' && mode(3)==='for_time';
+    }''')
     p.click('#profileLink',timeout=3000)
     p.fill('[name=nickname]','Ana')
     p.fill('[name=age]','34')
