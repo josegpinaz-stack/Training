@@ -24,9 +24,69 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.goto(f'http://127.0.0.1:{server.server_port}/Training/')
     assert not errors,errors
     p.wait_for_function('!!navigator.serviceWorker.controller')
+    assert p.evaluate('''()=>{
+      const old=['BI','GG'].join('')+' Ladder';
+      const plan={title:old,blocks:[[old,1080,4,0,['Run']],[old,300,1,0,['Run'],'amrap']]};
+      const migrated=parseTrainingData(JSON.stringify({session:{plan},plans:[plan],history:[plan],notes:old}));
+      return [migrated.session.plan,...migrated.plans,...migrated.history].every(p=>
+        p.title==='Escalera funcional' && p.blocks[0][0]===p.title &&
+        p.blocks[0][5]==='for_time' && p.blocks[1][5]==='amrap') &&
+        migrated.notes===old && B[3][0]==='Escalera funcional' && mode(3)==='for_time';
+    }''')
+    p.click('#profileLink',timeout=3000)
+    p.fill('[name=nickname]','Ana')
+    p.fill('[name=age]','34')
+    p.fill('[name=weight]','67.5')
+    p.fill('[name=height]','172')
+    p.fill('[name=notes]','Evitar sentadillas')
+    p.select_option('#baseChoices [name=goal]','HYROX')
+    p.select_option('#pickMove','Air Squats')
+    p.click('#avoid')
+    p.select_option('#pickMove','DB Row')
+    p.click('#prefer')
+    p.click('#addMark')
+    p.locator('#benchmarks input').first.fill('5 km')
+    p.locator('#benchmarks input').last.fill('23 min')
+    p.evaluate("document.querySelectorAll('#trainingDays button')[(new Date().getDay()+6)%7].click()")
+    p.click('#athleteForm .primary')
+    assert p.evaluate("readProfile().weight===67.5 && favorites().includes('DB Row')"),errors
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    print(p.evaluate('''()=>{
+      const check=(v,msg)=>{if(!v)throw Error(msg)};
+      const now=new Date(),day=localDay(now),next=new Date(now),week=new Date(now);
+      next.setDate(next.getDate()+1);week.setDate(week.getDate()+7);
+      dailySession(now);dailySession(now);
+      const today=plans().filter(p=>p.autoDate===day);
+      check(today.length===1 && today[0].title.includes('HYROX'),'automatic');
+      check(!JSON.stringify(today[0].blocks).includes('Air Squats'),'exclusions');
+      dailySession(next);
+      check($('dailyCard').textContent.includes('Descanso'),'rest day');
+      dailySession(week);dailySession(week);
+      check(plans().filter(p=>p.autoDate===localDay(week)).length===1,'new week');
+      dailySession(now);
+      return 'automatic OK';
+    }'''))
+    p.select_option('#baseChoices [name=goal]','Perder grasa')
+    p.select_option('#baseChoices [name=minutes]','60')
+    p.click('#athleteForm .primary')
+    assert 'Perder grasa · 60 min' in p.locator('#dailyCard').text_content()
+    p.click('#profileStatus button')
+    p.click('#buildSession')
+    assert 'por ronda' in p.locator('#proposal').inner_text()
+    assert 'Cardio moderado' in p.locator('#proposal').inner_text()
+    p.select_option('#preferences [name=minutes]','20')
+    assert p.evaluate("backupPayload().coach.marks[0].result==='23 min'")
+    p.click('#buildSession')
+    assert 'Air Squats' not in p.locator('#proposal').inner_text()
+    p.reload()
+    p.click('#tabs [data-go=home]')
+    p.click('#profileLink')
+    assert p.input_value('[name=notes]')=='Evitar sentadillas'
+    assert p.input_value('#baseChoices [name=minutes]')=='20'
+    p.click('#tabs [data-go=home]')
     p.click('#coachLink',timeout=3000)
     p.click('#buildSession',timeout=3000)
-    assert p.locator('#proposal article').count()==4
+    assert 4<=p.locator('#proposal article').count()<=6
     assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
     print(p.evaluate("""()=>{
       const check=(v,msg)=>{if(!v) throw Error(msg)}
@@ -39,16 +99,44 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       check(loadGuide(log).includes('41,5') && loadGuide([{...log[0],rpe:10}]).includes('38,4'),'RPE');
       check(!loadGuide([{...log[0],rpe:0}]).includes('41,5'),'missing RPE');
       let count=0;
-      for(const minutes of [20,35,50]) for(const level of ['Inicial','Intermedio'])
-      for(const goal of ['Fuerza','Hipertrofia','Resistencia']) for(const energy of ['Baja','Normal'])
+      for(const minutes of [20,35,50,60]) for(const level of ['Inicial','Intermedio','Avanzado'])
+      for(const goal of ['Fuerza','Hipertrofia','Resistencia','HYROX','Perder grasa']) for(const energy of ['Baja','Normal'])
       for(const gear of ['Peso corporal','Mancuernas','Gimnasio']){
-        const {plan}=makeSession(log,{minutes,level,goal,energy,gear},now);
+        for(let variant=0;variant<4;variant++){
+        const {plan}=makeSession(log,{minutes,level,goal,energy,gear},now,variant);
+        for(const [,seconds,rounds,,list,kind] of plan.blocks){
+          if(kind==='emom') check(seconds===rounds*list.length*60,'EMOM');
+          if(energy==='Baja') check(!['amrap','for_time'].includes(kind),'recovery');
+        }
         check(validPlan(plan) && plan.blocks.reduce((v,b)=>v+b[1],0)===60*minutes,'plan');
+        for(const [,seconds,rounds,rest,list,kind] of plan.blocks.slice(1,3)){
+          if(kind!=='rounds')continue;
+          const perMove=(seconds-rest*(rounds-1))/rounds/list.length;
+          check(perMove>=40 && perMove<=65,'round timing');
+        }
+        if(goal==='Perder grasa' && energy==='Normal') check(plan.blocks.some(b=>b[0]==='Cardio moderado'),'cardio');
         for(const v of plan.blocks.slice(1,3).flatMap(b=>b[4])){
           const x=lookup(v);
           check(x && (x.equipment==='Peso corporal'||energy!=='Baja'&&(gear==='Gimnasio'||gear===x.equipment)),v);
         }
         count++;
+        }
+      }
+      for(const days of [[],['Lunes'],['Martes','Jueves','Sábado']]){
+        let previous='',previousTime=0;
+        const formats=new Set(),sizes=new Set();
+        for(let i=0;i<56;i++){
+          const date=new Date(2026,1,16+i);
+          if(days.length&&!days.includes(weekNames[(date.getDay()+6)%7]))continue;
+          const profile={minutes:60,goal:'Perder grasa',level:'Intermedio',gear:'Gimnasio',energy:'Normal',days,excluded:['Air Squats']};
+          const {plan}=makeSession([],profile,date);
+          const kind=plan.blocks[2][5];
+          check(kind!==previous && plan.blocks[1][1]!==previousTime,'repeat');
+          check(!JSON.stringify(plan).includes('Air Squats'),'exclusion');
+          check(JSON.stringify(plan)===JSON.stringify(makeSession([],profile,date).plan),'unstable');
+          previous=kind;previousTime=plan.blocks[1][1];formats.add(kind);sizes.add(plan.blocks.length);
+        }
+        check(formats.size===4 && sizes.size>=2,'rotation');
       }
       localStorage.setItem(historyKey,JSON.stringify([{...h,date:new Date().toISOString()}]));
       refreshCoach();
@@ -56,18 +144,45 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       check(validateBackup(backupPayload()).history.length===1,'backup');
       return count+' sessions';
     }"""))
-    p.locator('#proposal button').first.click()
+    original=p.locator('#proposal').inner_text()
+    p.get_by_text('Probar otra combinación',exact=True).click()
+    assert p.locator('#proposal').inner_text()!=original
+    p.locator('#proposal').get_by_text('Guardar rutina',exact=True).click()
     p.locator('#proposal button').last.click()
     assert p.locator('#activeBlock').is_visible()
+    p.once('dialog',lambda dialog: dialog.accept())
+    p.click('#next')
+    assert 'por ronda' in p.locator('#clockLabel').inner_text()
+    assert p.locator('#clock').inner_text() in p.locator('#clockLabel').inner_text()
+    print(p.evaluate("""()=>{
+      const check=(v,msg)=>{if(!v) throw Error(msg)};
+      const now=new Date(), next=new Date();
+      next.setDate(now.getDate()+1);
+      const session={date:localDay(now),title:'Primera',blocks:[['A',600,2,60,['DB Row'],'rounds']]};
+      const batch=[session,{...session,title:'Segunda',date:localDay(next)}];
+      const count=plans().length;
+      $('routineInput').value=JSON.stringify({sessions:batch});
+      importPlan();importPlan();
+      check(plans().length===count+2 && $('dailyCard').textContent.includes('Primera'),'import');
+      const active=title;
+      dailySession(next);
+      check($('dailyCard').textContent.includes('Segunda')&&title===active,'rollover');
+      let rejected=false;
+      try{importSchedule([session,session])}catch{rejected=true}
+      check(rejected&&plans().length===count+2,'duplicate');
+      return 'calendar OK';
+    }"""))
     server.shutdown()
     server.server_close()
     ctx.set_offline(True)
     p.reload()
+    p.wait_for_selector('#dailyCard')
+    assert 'Primera' in p.locator('#dailyCard').inner_text()
     print(p.evaluate("""async()=>{
       library();
       const urls=new Set();
       for(const {name} of LIB){
-        const card=[...$('libraryResults').querySelectorAll('details')].find(el=>el.querySelector('summary').textContent===name);
+        const card=[...$('libraryResults').querySelectorAll('details')].find(el=>el.querySelector('summary').textContent.replace('★ ','')===name);
         const im=card?.querySelector('img');
         if(!im||infoCard(name,0,0).querySelector('img')?.src!==im.src)throw Error(name);
         await im.decode();urls.add(im.src);
@@ -80,5 +195,38 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       }
       if(urls.size!==62||plans().length===0)throw Error('catalog or plans');
       return [urls.size,await caches.keys()];
+    }"""))
+    print(p.evaluate("""()=>{
+      const next=new Date();
+      next.setDate(next.getDate()+14);
+      s.e=120;
+      const previous=title;
+      dailySession(next);
+      dailySession(next);
+      if(plans().filter(p=>p.autoDate===localDay(next)).length!==1 ||
+          title!==previous || s.e!==120 || !$('dailyCard').textContent.includes('en curso')) throw Error('offline session');
+      return 'offline automatic OK';
+    }"""))
+    print(p.evaluate("""()=>{
+      const profile={minutes:35,goal:'Fuerza',gear:'Gimnasio',level:'Intermedio',energy:'Normal'};
+      for(let variant=0;variant<4;variant++){
+        const {plan}=makeSession([],profile,new Date(),variant);
+        selectPlan(plan,'train');
+        s.i=2;s.t=Date.now();s.e=0;s.r=0;render();
+        const b=B[2];
+        if(b[5]==='amrap'){
+          for(let j=0;j<=b[2];j++) $('lap').click();
+          if(s.r!==b[2]+1)throw Error('AMRAP lap cap');
+        }
+        if(b[5]==='emom'){
+          s.e=61;tick();
+          if(!$('phase').textContent.includes('Minuto 2')||!$('lap').disabled)throw Error('EMOM');
+        }
+        if(b[5]!=='rounds'){
+          s.e=b[1];tick();
+          if(s.t!==null)throw Error('timer cap');
+        }
+      }
+      return 'timers OK';
     }"""))
     assert not errors,errors

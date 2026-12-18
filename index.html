@@ -20,11 +20,65 @@
 #body p{display:flex;justify-content:space-between;border-top:1px solid #1e3247;padding:8px 0;margin:0;font-size:14px}
 #body b,#stats strong,#proposal strong{color:#59cdff}
 #stats{max-height:340px;overflow:auto;margin:12px 0}
-</style></head><body><header id="brand"><img src="icon-512.png" alt="AXIOM Training logo" width="72" height="72"><div><h1>AXIOM Training</h1><small>V6.0.0 · PWA</small></div></header><p id="updateStatus" hidden>Actualización disponible. <button id="updateNow">Actualizar</button></p><main id="homePage"><div class="welcome"><div><small>AXIOM · DAILY TRAINING</small><h2>Hola, José</h2><p id="dashDate"></p></div><img src="icon-512.png" alt="AXIOM Training" width="100" height="100"></div><section class="dashhero"><small id="dashState">ENTRENAMIENTO ACTUAL</small><h2 id="dashTitle"></h2><p id="dashMeta"></p><progress id="dashProgress" max="100" value="0"></progress><button class="primary" id="dashStart">Entrenar</button></section><button id="coachLink" data-go="coach"><span>Entrenador y progreso</span><b>↗</b></button><div class="dashgrid"><button id="goImport"><span>＋</span>Importar rutina</button><button data-go="library"><span>▤</span>Ejercicios</button><button data-go="history"><span>↗</span>Historial</button><button data-go="settings"><span>⚙</span>Ajustes y respaldo</button></div><section class="weekly"><small>ESTA SEMANA</small><h2>Tu actividad</h2><div class="metrics"><div><strong id="weekCount">0</strong><small>Sesiones</small></div><div><strong id="weekMinutes">0</strong><small>Minutos</small></div></div><div id="week" class="week"></div><p id="weekStats"></p></section><section><h2>Rutinas guardadas</h2><div id="savedPlans"></div><button id="saveCurrent">Guardar rutina actual</button></section></main><section id="coach" data-page="coach" hidden>
+#athlete{background:#0b1524;border:1px solid #233d58;border-radius:20px;padding:16px;margin:12px auto}
+#athlete fieldset{margin:22px 0;padding:14px;border:1px solid #294463;border-radius:14px;min-width:0}
+#athlete legend,#dayCount,#profileStatus{color:#52caff;font-weight:700}
+#athlete label{display:block;color:#b8cde0;font-size:14px;min-width:0}
+#athlete :is(input,textarea,select){display:block;width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;color:white;background:#060e19;border:1px solid #335677;border-radius:10px;padding:10px 6px;margin:6px 0 12px}
+#athlete small{display:block;line-height:1.55;margin-bottom:12px}
+#athlete button{margin:5px 0;white-space:normal;overflow-wrap:anywhere;min-height:44px}
+#trainingDays{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+#trainingDays button{padding:0;min-width:0}
+#trainingDays [aria-pressed=true]{color:#041522;background:#41c8ff}
+#moveList button,#athlete .primary,#profileLink{width:100%}
+#profileLink{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding:14px;border:1px solid #245076;background:#0b1c2f;color:white}
+#profileLink small{color:#67d2ff}
+#benchmarks article{border-bottom:1px solid #274460;padding:10px 0;margin-bottom:10px}
+#dailyCard{background:linear-gradient(125deg,#0d304b,#081526);border:1px solid #228acc;border-radius:18px;padding:16px;margin:12px 0}
+#dailyCard button{width:100%}#dailyCard small{display:block;margin:6px 0}#dailyCard details{margin-bottom:12px}
+</style></head><body><header id="brand"><img src="icon-512.png" alt="AXIOM Training logo" width="72" height="72"><div><h1>AXIOM Training</h1><small>V6.1.3 · PWA</small></div></header><p id="updateStatus" hidden>Actualización disponible. <button id="updateNow">Actualizar</button></p><main id="homePage"><div class="welcome"><div><small>AXIOM · DAILY TRAINING</small><h2>Hola, José</h2><p id="dashDate"></p></div><img src="icon-512.png" alt="AXIOM Training" width="100" height="100"></div><p id="scheduleNotice" role="status"></p><section id="dailyCard" hidden></section><section class="dashhero"><small id="dashState">ENTRENAMIENTO ACTUAL</small><h2 id="dashTitle"></h2><p id="dashMeta"></p><progress id="dashProgress" max="100" value="0"></progress><button class="primary" id="dashStart">Entrenar</button></section><button id="coachLink" data-go="coach"><span>Entrenador y progreso</span><b>↗</b></button><button id="profileLink" data-go="athlete">Mi perfil deportivo <small id="profileBrief"></small></button><div class="dashgrid"><button id="goImport"><span>＋</span>Importar rutina</button><button data-go="library"><span>▤</span>Ejercicios</button><button data-go="history"><span>↗</span>Historial</button><button data-go="settings"><span>⚙</span>Ajustes y respaldo</button></div><section class="weekly"><small>ESTA SEMANA</small><h2>Tu actividad</h2><div class="metrics"><div><strong id="weekCount">0</strong><small>Sesiones</small></div><div><strong id="weekMinutes">0</strong><small>Minutos</small></div></div><div id="week" class="week"></div><p id="weekStats"></p></section><section><h2>Rutinas guardadas</h2><div id="savedPlans"></div><button id="saveCurrent">Guardar rutina actual</button></section></main><section id="athlete" data-page="athlete" hidden>
+  <small class="eyebrow">AXIOM / PERFIL DEPORTIVO</small>
+  <h2>Tu perfil</h2>
+  <p>Define tus preferencias para las próximas sesiones. La rutina en curso se mantiene.</p>
+  <form id="athleteForm">
+    <fieldset><legend>Entrenamiento</legend>
+      <div id="baseChoices" class="pair"></div>
+      <label>Meta física o deportiva<input name="target" maxlength="160" placeholder="Ej. Completar mi primer HYROX"></label>
+      <p>Días disponibles · <span id="dayCount"></span></p>
+      <div id="trainingDays"></div>
+      <label>Sesión del día<select name="daily"><option value="auto">Automática · AXIOM Coach</option><option value="chat">Solo plan de ChatGPT</option><option value="off">Desactivada</option></select></label>
+      <small>Guarda el perfil una vez. Al abrir la app o cambiar de día se prepara la sesión sin conexión. Si no marcas días, se prepara una a diario. Un calendario importado tiene prioridad en sus fechas.</small>
+    </fieldset>
+    <fieldset><legend>Datos personales · opcionales</legend>
+      <label>Nombre<input name="nickname" maxlength="40" autocomplete="given-name"></label>
+      <div class="pair">
+        <label>Edad (años)<input name="age" type="number" min="1" max="120" inputmode="numeric"></label>
+        <label>Altura (cm)<input name="height" type="number" min="1" max="300" step="0.1" inputmode="decimal"></label>
+        <label>Peso (kg)<input name="weight" type="number" min="1" max="700" step="0.1" inputmode="decimal"></label>
+      </div>
+    </fieldset>
+    <fieldset><legend>Preferencias y límites</legend>
+      <label>Lesiones o limitaciones<textarea name="notes" rows="3" maxlength="500" placeholder="Anotación personal opcional"></textarea></label>
+      <small>El entrenador no interpreta las notas. Excluye aquí los ejercicios que deban quedar fuera de las nuevas propuestas. Revisa las rutinas guardadas por separado.</small>
+      <label>Ejercicio<select id="pickMove"></select></label>
+      <div class="pair"><button type="button" id="prefer">★ Favorito</button><button type="button" id="avoid">Excluir</button></div>
+      <div id="moveList"></div>
+    </fieldset>
+    <fieldset><legend>Marcas personales</legend>
+      <small>Registra pesos, tiempos o distancias como referencia. Las marcas manuales se mantienen separadas del historial y del cálculo de cargas.</small>
+      <div id="benchmarks"></div>
+      <button type="button" id="addMark">＋ Añadir marca</button>
+    </fieldset>
+    <small>Se guarda en este dispositivo. Las copias de seguridad incluyen el perfil y las notas. Protege esos archivos.</small>
+    <button class="primary">Guardar perfil</button>
+    <p id="profileStatus" role="status"></p>
+  </form>
+</section>
+<section id="coach" data-page="coach" hidden>
   <small class="eyebrow">AXIOM / COACH</small>
   <h2>Tu próxima sesión</h2>
   <p>Elige cómo quieres entrenar hoy. Los cambios se guardan en este dispositivo.</p>
-  <div id="preferences" class="pair"></div>
+  <p id="coachAgenda"></p><div id="preferences" class="pair"></div>
   <button class="primary" id="buildSession">Preparar sesión</button>
   <div id="proposal" aria-live="polite"></div>
   <details><summary>Cómo se adapta</summary>
@@ -50,8 +104,31 @@
   <div id="body"></div>
   <small>Más azul indica más series por zona principal. Una serie puede trabajar varias zonas. “Descansa” señala un esfuerzo de 9 o 10 en las últimas 48 horas. Las horas desde la última serie orientan el descanso. Tu recuperación también depende del esfuerzo, el sueño y cómo te sientes.</small>
 </section>
-<section data-page="settings"><details><summary>Actualizaciones y modo offline</summary><p id="installStatus"></p><p id="pwaStatus" role="status"></p><button type="button" id="offlineCheck">Buscar actualizaciones y comprobar caché</button></details><h2>Avisos de entrenamiento</h2><label><input type="checkbox" id="alertCountdown"> Cuenta regresiva 3-2-1</label><label><input type="checkbox" id="alertVibration"> Vibración (si el dispositivo la admite)</label><label for="audioMode">Modo de audio</label><select id="audioMode"><option value="ambient">Ambient · mezcla de audio</option><option value="playback">Playback · probar en silencio</option><option value="auto">Auto · gestión de iOS</option></select><label for="alertVolume">Volumen de avisos: <span id="alertVolumeValue">65%</span></label><input id="alertVolume" type="range" min="0" max="100" step="5" value="65"><button id="alertTest">Probar aviso</button><p id="audioStatus" role="status" aria-live="polite"></p><p><small>Playback y Auto pueden interrumpir Spotify. Prueba cada modo antes de entrenar. El volumen del sistema sigue aplicándose.</small></p><p><small>Probar aviso activa el sonido. Tu preferencia se conserva al cerrar AXIOM. Comprueba Spotify. Los avisos visuales siempre están activos.</small></p><h2>Mis respaldos</h2><p>Guarda tus rutinas, historial y sesión actual en Archivos o iCloud Drive.</p><button id="fullBackup">Guardar copia de seguridad</button><button id="downloadBackup">Descargar archivo</button><button id="restoreBackup">Recuperar copia de seguridad</button><input id="backupFile" type="file" accept=".json,application/json,text/plain" hidden><p id="backupStatus" role="status" aria-live="polite"></p><details><summary>Opciones manuales</summary><button id="manualBackup">Mostrar JSON</button><textarea id="fullData" rows="6" placeholder="JSON de respaldo"></textarea><button id="manualRestore">Restaurar JSON</button></details></section><section data-page="import"><h2 id="routineTitle">Lower 01</h2><details id="importPanel"><summary>Importar rutina JSON</summary><textarea id="routineInput" rows="6" placeholder="Pega aquí la rutina de ChatGPT"></textarea><button id="importRoutine">Importar</button><button id="example">Ver formato</button><p id="importStatus"></p></details></section><section data-page="history"><details open><summary>Historial local</summary><div id="history"></div><button id="backup">Exportar historial</button><textarea id="backupOut" hidden readonly></textarea></details></section><section data-page="library"><details open><summary>Biblioteca de ejercicios</summary><input class="library-search" id="librarySearch" placeholder="Buscar ejercicio o músculo"><div id="libraryResults"></div></details></section><section data-page="train"><div id="total"></div><progress id="progress" max="6"></progress><small id="status"></small></section><section data-page="train"><details id="navPanel" open><summary>Explorar bloques</summary><div id="blockNav"></div></details><div id="review" hidden></div><div id="activeBlock"><small id="position"></small><h2 id="name"></h2><div id="clock">08:00</div><div id="alertBanner" role="status" aria-live="polite" style="min-height:1.5em;text-align:center;color:#28baff;font-weight:700"></div><div id="phase" style="text-align:center"></div><div id="rest"></div><div><button class="primary" id="start">Empezar / continuar</button><button id="pause">Pausa</button><button id="restartBlock">↻ Reiniciar bloque</button><div id="restartOptions" hidden><p>Reiniciar solo este bloque. Se borrarán rondas, repeticiones y RPE.</p><button id="restartKeep">Conservar pesos</button><button id="restartClear">Borrar registros</button><button id="restartCancel">Cancelar</button></div></div><div id="ex"></div><details id="strengthPanel"><summary>Registro de fuerza · todas las series</summary><div id="allStrength"></div></details><p id="round"></p><button id="lap">Completar ronda</button><button id="skip">Terminar descanso</button><button class="primary" id="next">Completar bloque</button></div></section><section data-page="train"><button id="wake">Mantener pantalla activa</button><button id="sound">Sonido: OFF</button><p id="wakeStatus" role="status">Protección de pantalla inactiva</p><small id="notice">Modo silencioso por defecto para proteger Spotify.</small></section><section data-page="train"><h2>Reporte</h2><div id="report"></div><label>Calorías <input id="cal" inputmode="numeric"></label><label>FC media <input id="hr" inputmode="numeric"></label><label>RPE <input id="rpe" inputmode="decimal"></label><label>Energía <input id="energy" inputmode="numeric"></label><textarea id="notes" placeholder="Observaciones"></textarea><button id="export">Generar reporte</button><textarea id="out" readonly hidden></textarea><button id="reset">Nueva sesión (borra la actual)</button></section><nav id="tabs"><button data-go="home">Inicio</button><button data-go="train">Entrenar</button><button data-go="library">Ejercicios</button><button data-go="history">Historial</button></nav><script>
-const DEFAULT=[['Warm-up',480,1,0,['Row 3 min','Air Squats 15','Reverse Lunges 12','Glute Bridge 15','Inchworms 6','Goblet Squat 10 · 12 kg']],['Gain Mode A',900,4,90,['Front Squat · 8 · 40–45 kg','DB RDL · 10 · 17.5–20 kg/mano']],['Gain Mode B',780,3,75,['Hip Thrust · 10 · 50–60 kg','DB Step-ups · 8/lado · 12.5–15 kg/mano']],['BIGG Ladder',1080,4,0,['Run · 600/500/400/300 m','KB Swings · 15/12/9/6 · 20 kg','HR Push-ups · 15/12/9/6','DB Hang Clean · 15/12/9/6 · 15 kg']],['HYROX EMOM',480,4,0,['Farmer Carry · 40 m · 22.5 kg/mano','SkiErg · 10–12 cal']],['Cool-down',180,1,0,['Caminata 60 s','Cuádriceps 30 s/lado','Flexores 30 s/lado']]];let B=DEFAULT;let title='Lower 01';const $=x=>document.getElementById(x),key='gainmode-v3';const fresh=()=>({i:0,r:0,e:0,t:null,rest:0,records:[],loads:{},sets:{},fields:{},sound:false});let s=fresh();try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.records&&v.loads)s=v;if(s.plan){B=s.plan.blocks;title=s.plan.title}}catch{}s.sets=s.sets||{};const mode=i=>B[i]?.[5]||((B===DEFAULT&&i===4)?'emom':(B===DEFAULT&&i===3)?'for_time':'rounds');const capped=i=>['emom','for_time','amrap'].includes(mode(i));let wake=null,ctx=null,lastCue='',wantWake=false;let mirrorDB=null,mirrorReady=false;function mirrorWrite(){if(!mirrorReady||!mirrorDB)return;try{const tx=mirrorDB.transaction('data','readwrite');tx.objectStore('data').put({session:localStorage.getItem(key),plans:localStorage.getItem('axiom-plans-v51')},'state');tx.onerror=()=>{$('status').textContent='Copia secundaria no disponible; conserva un respaldo.'}}catch{}}function openMirror(){return new Promise(resolve=>{if(!window.indexedDB){resolve(null);return}try{const r=indexedDB.open('axiom-persistence',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onerror=()=>resolve(null);r.onblocked=()=>resolve(null);r.onsuccess=()=>{mirrorDB=r.result;const q=mirrorDB.transaction('data').objectStore('data').get('state');q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>resolve(null)}}catch{resolve(null)}})}function save(){try{s.plan={title,blocks:B.map((b,i)=>[...b.slice(0,5),mode(i)])};localStorage.setItem(key,JSON.stringify(s));mirrorWrite();$('status').textContent='Guardado local automático'}catch{$('status').textContent='Almacenamiento no disponible: exporta antes de cerrar'}}const fmt=x=>{x=Math.max(0,Math.floor(x));return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};function elapsed(){return s.e+(s.t===null?0:(Date.now()-s.t)/1000)}function initFlow(){if(s.flow)return; s.flow=B.map((b,i)=>({status:i<s.i?'done':i===s.i?'active':'pending',e:i<s.i?(s.records[i]?.time||0):i===s.i?s.e:0,r:i<s.i?(s.records[i]?.rounds||0):i===s.i?s.r:0,rest:i===s.i?s.rest:0}));s.attempts=[];s.records=B.map((b,i)=>s.records[i]||null)}initFlow();
+<section data-page="settings"><details><summary>Actualizaciones y modo offline</summary><p id="installStatus"></p><p id="pwaStatus" role="status"></p><button type="button" id="offlineCheck">Buscar actualizaciones y comprobar caché</button></details><h2>Avisos de entrenamiento</h2><label><input type="checkbox" id="alertCountdown"> Cuenta regresiva 3-2-1</label><label><input type="checkbox" id="alertVibration"> Vibración (si el dispositivo la admite)</label><label for="audioMode">Modo de audio</label><select id="audioMode"><option value="ambient">Ambient · mezcla de audio</option><option value="playback">Playback · probar en silencio</option><option value="auto">Auto · gestión de iOS</option></select><label for="alertVolume">Volumen de avisos: <span id="alertVolumeValue">65%</span></label><input id="alertVolume" type="range" min="0" max="100" step="5" value="65"><button id="alertTest">Probar aviso</button><p id="audioStatus" role="status" aria-live="polite"></p><p><small>Playback y Auto pueden interrumpir Spotify. Prueba cada modo antes de entrenar. El volumen del sistema sigue aplicándose.</small></p><p><small>Probar aviso activa el sonido. Tu preferencia se conserva al cerrar AXIOM. Comprueba Spotify. Los avisos visuales siempre están activos.</small></p><h2>Mis respaldos</h2><p>Guarda tus rutinas, historial y sesión actual en Archivos o iCloud Drive.</p><button id="fullBackup">Guardar copia de seguridad</button><button id="downloadBackup">Descargar archivo</button><button id="restoreBackup">Recuperar copia de seguridad</button><input id="backupFile" type="file" accept=".json,application/json,text/plain" hidden><p id="backupStatus" role="status" aria-live="polite"></p><details><summary>Opciones manuales</summary><button id="manualBackup">Mostrar JSON</button><textarea id="fullData" rows="6" placeholder="JSON de respaldo"></textarea><button id="manualRestore">Restaurar JSON</button></details></section><section data-page="import"><h2 id="routineTitle">Lower 01</h2><details id="importPanel"><summary>Importar rutina o calendario</summary>
+<details><summary>Traer mi plan de ChatGPT</summary>
+<p>Copia estas instrucciones en tu conversación de entrenamiento y pega la respuesta completa abajo. AXIOM mostrará la sesión de cada fecha aunque estés sin conexión. No tiene acceso directo a tu chat.</p>
+<textarea id="calendarText" rows="4" readonly aria-label="Instrucciones para ChatGPT"></textarea>
+<button id="copyCalendar">Copiar instrucciones</button><small id="copyState" role="status"></small></details><textarea id="routineInput" rows="6" placeholder="Pega aquí la rutina de ChatGPT"></textarea><button id="importRoutine">Importar</button><button id="example">Ver formato</button><p id="importStatus"></p></details></section><section data-page="history"><details open><summary>Historial local</summary><div id="history"></div><button id="backup">Exportar historial</button><textarea id="backupOut" hidden readonly></textarea></details></section><section data-page="library"><details open><summary>Biblioteca de ejercicios</summary><input class="library-search" id="librarySearch" placeholder="Buscar ejercicio o músculo"><div id="libraryResults"></div></details></section><section data-page="train"><div id="total"></div><progress id="progress" max="6"></progress><small id="status"></small></section><section data-page="train"><details id="navPanel" open><summary>Explorar bloques</summary><div id="blockNav"></div></details><div id="review" hidden></div><div id="activeBlock"><small id="position"></small><h2 id="name"></h2><div id="clockLabel" style="text-align:center;color:#52caff"></div><div id="clock">08:00</div><div id="alertBanner" role="status" aria-live="polite" style="min-height:1.5em;text-align:center;color:#28baff;font-weight:700"></div><div id="phase" style="text-align:center"></div><div id="rest"></div><div><button class="primary" id="start">Empezar / continuar</button><button id="pause">Pausa</button><button id="restartBlock">↻ Reiniciar bloque</button><div id="restartOptions" hidden><p>Reiniciar solo este bloque. Se borrarán rondas, repeticiones y RPE.</p><button id="restartKeep">Conservar pesos</button><button id="restartClear">Borrar registros</button><button id="restartCancel">Cancelar</button></div></div><div id="ex"></div><details id="strengthPanel"><summary>Registro de fuerza · todas las series</summary><div id="allStrength"></div></details><p id="round"></p><button id="lap">Completar ronda</button><button id="skip">Terminar descanso</button><button class="primary" id="next">Completar bloque</button></div></section><section data-page="train"><button id="wake">Mantener pantalla activa</button><button id="sound">Sonido: OFF</button><p id="wakeStatus" role="status">Protección de pantalla inactiva</p><small id="notice">Modo silencioso por defecto para proteger Spotify.</small></section><section data-page="train"><h2>Reporte</h2><div id="report"></div><label>Calorías <input id="cal" inputmode="numeric"></label><label>FC media <input id="hr" inputmode="numeric"></label><label>RPE <input id="rpe" inputmode="decimal"></label><label>Energía <input id="energy" inputmode="numeric"></label><textarea id="notes" placeholder="Observaciones"></textarea><button id="export">Generar reporte</button><textarea id="out" readonly hidden></textarea><button id="reset">Nueva sesión (borra la actual)</button></section><nav id="tabs"><button data-go="home">Inicio</button><button data-go="train">Entrenar</button><button data-go="library">Ejercicios</button><button data-go="history">Historial</button></nav><script>
+// Normaliza nombres de rutinas antiguas al leerlas, sin editar las notas personales.
+function parseTrainingData(raw){
+  function label(text){
+    return text.replace(/\bbig{2}\s+ladder\b/gi,'Escalera funcional')
+               .replace(/\bbig{2}\b/gi,'AXIOM');
+  }
+  return JSON.parse(raw,(_,item)=>{
+    if(!Array.isArray(item?.blocks)) return item;
+    if(typeof item.title==='string') item.title=label(item.title);
+    for(const block of item.blocks){
+      if(!Array.isArray(block)||typeof block[0]!=='string') continue;
+      const name=label(block[0]);
+      if(name!==block[0] && name==='Escalera funcional' && block.length===5) block.push('for_time');
+      block[0]=name;
+      if(Array.isArray(block[4])) block[4]=block[4].map(v=>typeof v==='string'?label(v):v);
+    }
+    return item;
+  });
+}
+const DEFAULT=[['Warm-up',480,1,0,['Row 3 min','Air Squats 15','Reverse Lunges 12','Glute Bridge 15','Inchworms 6','Goblet Squat 10 · 12 kg']],['Gain Mode A',900,4,90,['Front Squat · 8 · 40–45 kg','DB RDL · 10 · 17.5–20 kg/mano']],['Gain Mode B',780,3,75,['Hip Thrust · 10 · 50–60 kg','DB Step-ups · 8/lado · 12.5–15 kg/mano']],['Escalera funcional',1080,4,0,['Run · 600/500/400/300 m','KB Swings · 15/12/9/6 · 20 kg','HR Push-ups · 15/12/9/6','DB Hang Clean · 15/12/9/6 · 15 kg']],['HYROX EMOM',480,4,0,['Farmer Carry · 40 m · 22.5 kg/mano','SkiErg · 10–12 cal']],['Cool-down',180,1,0,['Caminata 60 s','Cuádriceps 30 s/lado','Flexores 30 s/lado']]];let B=DEFAULT;let title='Lower 01';const $=x=>document.getElementById(x),key='gainmode-v3';const fresh=()=>({i:0,r:0,e:0,t:null,rest:0,records:[],loads:{},sets:{},fields:{},sound:false});let s=fresh();try{const v=parseTrainingData(localStorage.getItem(key));if(v&&v.records&&v.loads)s=v;if(s.plan){B=s.plan.blocks;title=s.plan.title}}catch{}s.sets=s.sets||{};const mode=i=>B[i]?.[5]||((B===DEFAULT&&i===4)?'emom':(B===DEFAULT&&i===3)?'for_time':'rounds');const capped=i=>['emom','for_time','amrap'].includes(mode(i));let wake=null,ctx=null,lastCue='',wantWake=false;let mirrorDB=null,mirrorReady=false;function mirrorWrite(){if(!mirrorReady||!mirrorDB)return;try{const tx=mirrorDB.transaction('data','readwrite');tx.objectStore('data').put({session:localStorage.getItem(key),plans:localStorage.getItem('axiom-plans-v51')},'state');tx.onerror=()=>{$('status').textContent='Copia secundaria no disponible; conserva un respaldo.'}}catch{}}function openMirror(){return new Promise(resolve=>{if(!window.indexedDB){resolve(null);return}try{const r=indexedDB.open('axiom-persistence',1);r.onupgradeneeded=()=>r.result.createObjectStore('data');r.onerror=()=>resolve(null);r.onblocked=()=>resolve(null);r.onsuccess=()=>{mirrorDB=r.result;const q=mirrorDB.transaction('data').objectStore('data').get('state');q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>resolve(null)}}catch{resolve(null)}})}function save(){try{s.plan={title,blocks:B.map((b,i)=>[...b.slice(0,5),mode(i)])};localStorage.setItem(key,JSON.stringify(s));mirrorWrite();$('status').textContent='Guardado local automático'}catch{$('status').textContent='Almacenamiento no disponible: exporta antes de cerrar'}}const fmt=x=>{x=Math.max(0,Math.floor(x));return `${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`};function elapsed(){return s.e+(s.t===null?0:(Date.now()-s.t)/1000)}function initFlow(){if(s.flow)return; s.flow=B.map((b,i)=>({status:i<s.i?'done':i===s.i?'active':'pending',e:i<s.i?(s.records[i]?.time||0):i===s.i?s.e:0,r:i<s.i?(s.records[i]?.rounds||0):i===s.i?s.r:0,rest:i===s.i?s.rest:0}));s.attempts=[];s.records=B.map((b,i)=>s.records[i]||null)}initFlow();
 function completed(){return s.flow.filter(x=>x.status==='done').length}
 function snapshot(){if(!B[s.i])return;const x=s.flow[s.i];x.e=elapsed();x.r=s.r;x.rest=s.rest;x.status='paused';s.e=x.e;s.t=null}
 function clearBlock(i){for(const obj of [s.sets,s.loads])for(const k of Object.keys(obj))if(k.startsWith(i+'-'))delete obj[k]}
@@ -69,10 +146,14 @@ function cancelCountdown(){if(countdown!==null){clearInterval(countdown);countdo
 function timedAlerts(b,t){const prev=alertPrev;alertPrev={i:s.i,t,rest:s.rest,running:s.t!==null};if(!prev||prev.i!==s.i||!prev.running||s.t===null||t<prev.t||document.hidden)return;const crossed=x=>prev.t<x&&t>=x;const m=mode(s.i),end=b[1];if(crossed(end)){announce('Tiempo objetivo alcanzado','end');return}if(t>=end)return;if(s.rest>0&&prev.rest!==s.rest&&s.rest>t){announce('Comienza el descanso','rest');return}if(s.rest>0&&crossed(s.rest)){announce('Descanso terminado','start');return}if(m==='emom'){const n=Math.floor(t/60);if(n>Math.floor(prev.t/60)){announce('Minuto '+(n+1)+' · '+b[4][n%b[4].length],'change');return}if(crossed(n*60+55)){announce('5 segundos para el cambio','warn');return}}else if(['amrap','for_time'].includes(m)){if(crossed(end-10)){announce('Últimos 10 segundos','warn');return}if(end>60&&crossed(end-60)){announce('Último minuto','warn');return}if(crossed(end/2)){announce('Mitad del tiempo','warn');return}}else if(end>60&&crossed(end-60))announce('Último minuto del tiempo objetivo','warn')}
 function renderSets(d,v,j,count,blockIndex=s.i,only=null){const k=blockIndex+'-'+j;const rows=s.sets[k]||(s.sets[k]=Array.from({length:count},()=>({kg:'',reps:'',rpe:'',done:false})));rows.forEach((row,i)=>{if(only!==null&&i!==only)return;const card=document.createElement('div');card.className='series-card';const head=document.createElement('div');head.className='series-head';const n=document.createElement('strong');n.textContent='Serie '+(i+1);head.append(n);const done=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=!!row.done;c.setAttribute('aria-label',v+' completar serie '+(i+1));c.onchange=()=>{row.done=c.checked;save();syncArchive()};done.append(c,document.createTextNode('Completada'));head.append(done);card.append(head);const fields=document.createElement('div');fields.className='series-fields';let weight;for(const [field,label] of [['kg','Peso (kg)'],['reps','Reps'],['rpe','RPE']]){const l=document.createElement('label');l.textContent=label;const a=document.createElement('input');a.type='text';a.inputMode=field==='reps'?'numeric':'decimal';a.setAttribute('inputmode',a.inputMode);a.setAttribute('autocomplete','off');a.value=row[field]??'';a.setAttribute('aria-label',v+' serie '+(i+1)+' '+field);a.oninput=()=>{row[field]=a.value.replace(',','.');save();syncArchive()};if(field==='kg')weight=a;l.append(a);fields.append(l)}card.append(fields);if(i){const copy=document.createElement('button');copy.className='series-copy';copy.textContent='Copiar peso anterior';copy.onclick=()=>{row.kg=rows[i-1].kg;weight.value=row.kg;save();syncArchive()};card.append(copy)}d.append(card)})}
 function setReport(){return Object.entries(s.sets).flatMap(([k,rows])=>{const [i,j]=k.split('-');return rows.map((r,n)=>`${B[i][4][j]} | Serie ${n+1}: ${r.kg||'—'} kg × ${r.reps||'—'} reps | RPE ${r.rpe||'—'} | ${r.done?'Hecho':'Pendiente'}`)})}
-function isStrength(i){return B[i]&&mode(i)==='rounds'&&B[i][2]>1}function strengthFlow(root,i,activeOnly=false){const b=B[i];const straight=false;const pairs=[];if(straight){b[4].forEach((v,j)=>{for(let n=0;n<b[2];n++)pairs.push([n,j])})}else{for(let n=0;n<b[2];n++)b[4].forEach((v,j)=>pairs.push([n,j]))}const active=Math.min(s.r,b[2]-1);const groups=new Map();for(const [n,j] of pairs){const group=straight?j:n;if(!groups.has(group)){const wrap=document.createElement('details');wrap.open=!activeOnly||(!straight&&n===active)||(straight&&j===0);const h=document.createElement('summary');h.textContent=straight?b[4][j]:'Ronda '+(n+1)+' / '+b[2];wrap.append(h);root.append(wrap);groups.set(group,wrap)}const d=document.createElement('div');d.className='line strength';const a=document.createElement('span');a.textContent=b[4][j];d.append(a);d.append(infoCard(b[4][j],i,j));renderSets(d,b[4][j],j,b[2],i,n);groups.get(group).append(d)}}function renderAllStrength(){const root=$('allStrength');root.replaceChildren();B.forEach((b,i)=>{if(!isStrength(i)||i===s.i)return;const h=document.createElement('h3');h.textContent=b[0];root.append(h);strengthFlow(root,i)});if(!root.children.length)root.textContent='Las series del bloque actual aparecen arriba.'}function render(){renderNav();let b=B[s.i];for(const id of ['start','pause','lap','skip','next'])$(id).disabled=!b;$('progress').max=B.length;$('progress').value=completed();$('routineTitle').textContent=title;$('position').textContent=`Bloque ${Math.min(s.i+1,B.length)} / ${B.length}`;$('name').textContent=b?b[0]:'Sesión finalizada';$('ex').replaceChildren();if(b&&isStrength(s.i))strengthFlow($('ex'),s.i,true);else if(b)b[4].forEach((v,j)=>{let d=document.createElement('div');d.className='line';let a=document.createElement('span');a.textContent=v;d.append(a);if(isStrength(s.i)){d.classList.add('strength');renderSets(d,v,j,b[2])}else if(/kg/i.test(v)){let k=s.i+'-'+j,inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.setAttribute('inputmode','decimal');inp.placeholder='kg real';inp.value=s.loads[k]||'';inp.oninput=()=>{s.loads[k]=inp.value;save()};d.append(inp)}d.append(infoCard(v,s.i,j));$('ex').append(d)});renderAllStrength();$('report').textContent=recordLines().join(' | ');$('sound').textContent='Sonido: '+(s.sound?'ON':'OFF');tick();save()}
-function tick(){let b=B[s.i],t=elapsed();$('total').textContent='Tiempo activo total: '+fmt(totalRecorded()+(b?t:0));if(!b){for(const id of ['start','pause','lap','skip','next'])$(id).disabled=true;$('clock').textContent='✓';$('phase').textContent='';$('rest').textContent='';return}if(alertUntil&&Date.now()>alertUntil&&countdown===null){$('alertBanner').textContent='';alertUntil=0}timedAlerts(b,t);if(capped(s.i)&&t>=b[1]&&s.t!==null){s.e=b[1];s.t=null;t=s.e;save()}$('clock').textContent=(t>b[1]?'+':'')+fmt(Math.abs(b[1]-t));$('phase').textContent=mode(s.i)==='emom'&&t<b[1]?'Minuto '+(Math.floor(t/60)+1)+' · '+b[4][Math.floor(t/60)%b[4].length]:t>=b[1]?'Tiempo objetivo alcanzado':s.t===null?'En pausa / listo':'En marcha';let r=Math.max(0,s.rest-t);$('rest').textContent=r>0?'Descanso '+fmt(Math.ceil(r)):'';$('round').textContent=`Rondas: ${mode(s.i)==='emom'?Math.min(b[2],Math.floor(t/(60*b[4].length))):s.r}/${b[2]}`;$('lap').disabled=mode(s.i)==='emom'||b[2]<=1||s.t===null||r>0||s.r>=b[2];$('skip').disabled=r<=0;}
-$('start').onclick=()=>{if(!B[s.i]||s.t!==null||countdown!==null||(capped(s.i)&&s.e>=B[s.i][1]))return;const i=s.i;const audioReady=unlockAudio();const begin=()=>{if(s.i!==i||s.t!==null)return;s.t=Date.now();alertPrev={i:s.i,t:s.e,rest:s.rest,running:true};$('alertBanner').textContent='¡Vamos!';alertUntil=Date.now()+2500;audioReady.then(ok=>{if(ok&&s.i===i&&s.t!==null)cue('start')});save();tick()};if(!alertPrefs.countdown||s.e>0){begin();return}let n=3;announce('3','count');$('start').disabled=true;countdown=setInterval(()=>{if(s.i!==i||s.t!==null){cancelCountdown();return}if(--n===0){cancelCountdown();begin()}else announce(String(n),'count')},1000)};$('pause').onclick=()=>{cancelCountdown();s.e=elapsed();s.t=null;save();tick()};$('lap').onclick=()=>{let b=B[s.i];s.r++;if(s.r<b[2])s.rest=elapsed()+b[3];save();render()};$('skip').onclick=()=>{announce('Descanso terminado','start');s.rest=0;save();tick()};$('next').onclick=()=>{cancelCountdown();alertPrev=null;let b=B[s.i];if(!b||!confirm('¿Finalizar este bloque y guardar el resultado?'))return;let t=elapsed(),i=s.i,r=mode(i)==='emom'?Math.min(b[2],Math.floor(t/(60*b[4].length))):s.r;s.records[i]={time:t,rounds:r};Object.assign(s.flow[i],{status:'done',e:t,r,rest:0});let n=s.flow.findIndex((x,j)=>j>i&&x.status!=='done');if(n<0)n=s.flow.findIndex(x=>x.status!=='done');s.i=n<0?B.length:n;let x=s.flow[s.i];s.r=x?.r||0;s.e=x?.e||0;s.t=null;s.rest=x?.rest||0;if(x)x.status='active';lastCue='';viewing=null;if(!x)archive();render();if(!x&&wake)wake.release()};$('sound').onclick=async()=>{s.sound=!s.sound;save();render();if(s.sound&&await unlockAudio())cue('start')};$('alertCountdown').checked=alertPrefs.countdown;$('alertVibration').checked=alertPrefs.vibration;for(const [id,k] of [['alertCountdown','countdown'],['alertVibration','vibration']])$(id).onchange=()=>{alertPrefs[k]=$(id).checked;localStorage.setItem('axiom-alerts',JSON.stringify(alertPrefs))};if(!['ambient','playback','auto'].includes(alertPrefs.audioMode))alertPrefs.audioMode='ambient';if(!Number.isFinite(Number(alertPrefs.volume)))alertPrefs.volume=65;alertPrefs.volume=Math.max(0,Math.min(100,Number(alertPrefs.volume)));$('audioMode').value=alertPrefs.audioMode;$('alertVolume').value=alertPrefs.volume;$('alertVolumeValue').textContent=alertPrefs.volume+'%';$('audioMode').onchange=()=>{alertPrefs.audioMode=$('audioMode').value;saveAlertPrefs();audioStatus('Modo guardado. Pulsa Probar aviso para activarlo.');};$('alertVolume').oninput=()=>{alertPrefs.volume=Number($('alertVolume').value);$('alertVolumeValue').textContent=alertPrefs.volume+'%';saveAlertPrefs()};$('alertTest').onclick=async()=>{s.sound=true;save();render();const ok=await unlockAudio();announce('Aviso de prueba','start');$('alertTest').textContent=ok?'Aviso enviado · ¿lo escuchaste?':'Audio no disponible · revisa el aviso'};async function keepAwake(){try{if(wake&&!wake.released)return;wake=await navigator.wakeLock.request('screen');$('wakeStatus').textContent='Protección de pantalla activa';wake.addEventListener('release',()=>{$('wakeStatus').textContent='Protección liberada por iOS; revisa modo de bajo consumo.'})}catch{$('wakeStatus').textContent='Protección no disponible; revisa modo de bajo consumo.'}}$('wake').onclick=()=>{wantWake=true;keepAwake()};document.addEventListener('visibilitychange',()=>{save();tick();if(document.hidden){cancelCountdown();alertPrev=null}if(!document.hidden&&wantWake&&s.i<B.length)keepAwake()});for(let id of ['cal','hr','rpe','energy','notes']){$(id).value=s.fields[id]||'';$(id).oninput=()=>{s.fields[id]=$(id).value;save();syncArchive()}}$('export').onclick=()=>{$('out').hidden=false;$('out').value=['AXIOM Training — '+title,...recordLines(),...s.flow.flatMap((v,i)=>v.status==='paused'?[B[i][0]+' · pausado: '+fmt(v.e)+' · rondas '+v.r]:i===s.i?[B[i][0]+' · activo: '+fmt(elapsed())+' · rondas '+s.r]:[]),...s.attempts.flatMap(v=>['Intento anterior: '+B[v.block][0],...Object.entries(v.sets).flatMap(([k,rows])=>rows.map((r,n)=>B[v.block][4][k.split('-')[1]]+' | Serie '+(n+1)+': '+r.kg+' kg × '+r.reps+' | RPE '+r.rpe+' | '+(r.done?'Hecho':'Pendiente'))),...Object.entries(v.loads).map(([k,val])=>B[v.block][4][k.split('-')[1]]+': '+val+' kg')]),...Object.entries(s.loads).map(([k,v])=>{let [i,j]=k.split('-');return B[i][4][j]+': '+v+' kg'}),...setReport(),...(s.substitutions||[]).map(x=>'Sustitución: '+x.from+' → '+x.to),...Object.entries(s.fields).map(([k,v])=>k+': '+v)].join('\n');$('out').select()};$('reset').onclick=()=>{if(confirm('¿Borrar la sesión actual?')){const plan=s.plan;s=fresh();s.plan=plan;save();location.reload()}};
-const historyKey='gainmode-history-v4';function getHistory(){try{return JSON.parse(localStorage.getItem(historyKey)||'[]')}catch{return []}}function archive(){try{const h=getHistory();s.archiveId=s.archiveId||new Date().toISOString();const entry={date:s.archiveId,title,blocks:B,records:s.records,attempts:s.attempts,flow:s.flow,loads:s.loads,sets:s.sets,fields:s.fields,substitutions:s.substitutions||[]};const n=h.findIndex(x=>x.date===s.archiveId);if(n<0)h.push(entry);else h[n]=entry;localStorage.setItem(historyKey,JSON.stringify(h));showHistory()}catch{$('importStatus').textContent='No se pudo guardar historial; exporta el reporte.'}}function showHistory(){$('history').textContent=getHistory().map(h=>h.date.slice(0,10)+' · '+h.title+' · '+fmt(h.records.reduce((a,v)=>a+(v?.time||0),0)+(h.attempts||[]).reduce((a,v)=>a+v.time,0))).join('\n')||'Sin sesiones archivadas';$('history').style.whiteSpace='pre-line'}$('backup').onclick=()=>{$('backupOut').hidden=false;$('backupOut').value=JSON.stringify(getHistory(),null,2);$('backupOut').select()};$('example').onclick=()=>{$('routineInput').value=JSON.stringify({title:'Lower 01',blocks:DEFAULT.map((b,i)=>[...b,i===4?'emom':i===3?'for_time':'rounds'])},null,2)};function importPlan(){try{const p=JSON.parse($('routineInput').value);if(typeof p.title!=='string'||!p.title.trim()||!Array.isArray(p.blocks)||!p.blocks.length||p.blocks.length>30||!p.blocks.every(b=>Array.isArray(b)&&typeof b[0]==='string'&&Number.isInteger(b[1])&&b[1]>0&&b[1]<=7200&&Number.isInteger(b[2])&&b[2]>0&&b[2]<=200&&Number.isInteger(b[3])&&b[3]>=0&&b[3]<=600&&Array.isArray(b[4])&&b[4].length>0&&b[4].every(x=>typeof x==='string')&&['rounds','emom','for_time','amrap'].includes(b[5])))throw Error('Formato inválido. Usa Ver formato.');storePlan(p);if(!plans().some(x=>JSON.stringify(x)===JSON.stringify(p)))throw Error('No se pudo verificar el guardado de la rutina.');if(JSON.stringify(currentPlan())===JSON.stringify(p)){showPage('home');dashboard();return}if(!hasProgress()||completed()===B.length){selectPlan(p,'home');return}$('importStatus').textContent='Rutina guardada. Tu sesión en curso se conserva.';dashboard();showPage('home')}catch(e){$('importStatus').textContent=e.message}}$('importRoutine').onclick=importPlan;function receiveLink(){if(!location.hash.startsWith('#workout='))return;try{$('routineInput').value=decodeURIComponent(location.hash.slice(9));$('importPanel').open=true;sessionStorage.setItem('axiomPage','import');if(typeof showPage==='function')showPage('import');$('importStatus').textContent='Rutina recibida por enlace. Pulsa Importar para confirmar.';history.replaceState(null,'',location.pathname+location.search)}catch{$('importStatus').textContent='Enlace inválido'}}window.addEventListener('hashchange',receiveLink);showHistory();
+function isStrength(i){return B[i]&&mode(i)==='rounds'&&B[i][2]>1}function strengthFlow(root,i,activeOnly=false){const b=B[i];const straight=false;const pairs=[];if(straight){b[4].forEach((v,j)=>{for(let n=0;n<b[2];n++)pairs.push([n,j])})}else{for(let n=0;n<b[2];n++)b[4].forEach((v,j)=>pairs.push([n,j]))}const active=Math.min(s.r,b[2]-1);const groups=new Map();for(const [n,j] of pairs){const group=straight?j:n;if(!groups.has(group)){const wrap=document.createElement('details');wrap.open=!activeOnly||(!straight&&n===active)||(straight&&j===0);const h=document.createElement('summary');h.textContent=straight?b[4][j]:'Ronda '+(n+1)+' / '+b[2];wrap.append(h);root.append(wrap);groups.set(group,wrap)}const d=document.createElement('div');d.className='line strength';const a=document.createElement('span');a.textContent=b[4][j];d.append(a);d.append(infoCard(b[4][j],i,j));renderSets(d,b[4][j],j,b[2],i,n);groups.get(group).append(d)}}function renderAllStrength(){const root=$('allStrength');root.replaceChildren();B.forEach((b,i)=>{if(!isStrength(i)||i===s.i)return;const h=document.createElement('h3');h.textContent=b[0];root.append(h);strengthFlow(root,i)});if(!root.children.length)root.textContent='Las series del bloque actual aparecen arriba.'}function render(){renderNav();let b=B[s.i];for(const id of ['start','pause','lap','skip','next'])$(id).disabled=!b;$('progress').max=B.length;$('progress').value=completed();$('routineTitle').textContent=title;$('position').textContent=`Bloque ${Math.min(s.i+1,B.length)} / ${B.length}`;$('name').textContent=b?b[0]:'Sesión finalizada';$('clockLabel').textContent=b && (b[2]>1 || capped(s.i)) ? 'Bloque completo · '+fmt(b[1])+' · '+formatGuide(b[1],b[2],b[3],mode(s.i)) : '';
+$('ex').replaceChildren();if(b&&isStrength(s.i))strengthFlow($('ex'),s.i,true);else if(b)b[4].forEach((v,j)=>{let d=document.createElement('div');d.className='line';let a=document.createElement('span');a.textContent=v;d.append(a);if(isStrength(s.i)){d.classList.add('strength');renderSets(d,v,j,b[2])}else if(/kg/i.test(v)){let k=s.i+'-'+j,inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.setAttribute('inputmode','decimal');inp.placeholder='kg real';inp.value=s.loads[k]||'';inp.oninput=()=>{s.loads[k]=inp.value;save()};d.append(inp)}d.append(infoCard(v,s.i,j));$('ex').append(d)});renderAllStrength();$('report').textContent=recordLines().join(' | ');$('sound').textContent='Sonido: '+(s.sound?'ON':'OFF');tick();save()}
+function tick(){let b=B[s.i],t=elapsed();$('total').textContent='Tiempo activo total: '+fmt(totalRecorded()+(b?t:0));if(!b){for(const id of ['start','pause','lap','skip','next'])$(id).disabled=true;$('clock').textContent='✓';$('phase').textContent='';$('rest').textContent='';return}if(alertUntil&&Date.now()>alertUntil&&countdown===null){$('alertBanner').textContent='';alertUntil=0}timedAlerts(b,t);if(capped(s.i)&&t>=b[1]&&s.t!==null){s.e=b[1];s.t=null;t=s.e;save()}$('clock').textContent=(t>b[1]?'+':'')+fmt(Math.abs(b[1]-t));$('phase').textContent=mode(s.i)==='emom'&&t<b[1]?'Minuto '+(Math.floor(t/60)+1)+' · '+b[4][Math.floor(t/60)%b[4].length]:t>=b[1]?'Tiempo objetivo alcanzado':s.t===null?'En pausa / listo':'En marcha';let r=Math.max(0,s.rest-t);$('rest').textContent=r>0?'Descanso '+fmt(Math.ceil(r)):'';$('round').textContent=mode(s.i)==='amrap'?'Vueltas completadas: '+s.r:`Rondas: ${mode(s.i)==='emom'?Math.min(b[2],Math.floor(t/(60*b[4].length))):s.r}/${b[2]}`;$('lap').disabled=mode(s.i)==='emom'||s.t===null||r>0||(mode(s.i)!=='amrap'&&(b[2]<=1||s.r>=b[2]));$('skip').disabled=r<=0;}
+$('start').onclick=()=>{if(!B[s.i]||s.t!==null||countdown!==null||(capped(s.i)&&s.e>=B[s.i][1]))return;const i=s.i;const audioReady=unlockAudio();const begin=()=>{if(s.i!==i||s.t!==null)return;s.t=Date.now();alertPrev={i:s.i,t:s.e,rest:s.rest,running:true};$('alertBanner').textContent='¡Vamos!';alertUntil=Date.now()+2500;audioReady.then(ok=>{if(ok&&s.i===i&&s.t!==null)cue('start')});save();tick()};if(!alertPrefs.countdown||s.e>0){begin();return}let n=3;announce('3','count');$('start').disabled=true;countdown=setInterval(()=>{if(s.i!==i||s.t!==null){cancelCountdown();return}if(--n===0){cancelCountdown();begin()}else announce(String(n),'count')},1000)};$('pause').onclick=()=>{cancelCountdown();s.e=elapsed();s.t=null;save();tick()};$('lap').onclick=()=>{let b=B[s.i];s.r++;if(mode(s.i)==='amrap'||s.r<b[2])s.rest=elapsed()+b[3];save();render()};$('skip').onclick=()=>{announce('Descanso terminado','start');s.rest=0;save();tick()};$('next').onclick=()=>{cancelCountdown();alertPrev=null;let b=B[s.i];if(!b||!confirm('¿Finalizar este bloque y guardar el resultado?'))return;let t=elapsed(),i=s.i,r=mode(i)==='emom'?Math.min(b[2],Math.floor(t/(60*b[4].length))):s.r;s.records[i]={time:t,rounds:r};Object.assign(s.flow[i],{status:'done',e:t,r,rest:0});let n=s.flow.findIndex((x,j)=>j>i&&x.status!=='done');if(n<0)n=s.flow.findIndex(x=>x.status!=='done');s.i=n<0?B.length:n;let x=s.flow[s.i];s.r=x?.r||0;s.e=x?.e||0;s.t=null;s.rest=x?.rest||0;if(x)x.status='active';lastCue='';viewing=null;if(!x)archive();render();if(!x&&wake)wake.release()};$('sound').onclick=async()=>{s.sound=!s.sound;save();render();if(s.sound&&await unlockAudio())cue('start')};$('alertCountdown').checked=alertPrefs.countdown;$('alertVibration').checked=alertPrefs.vibration;for(const [id,k] of [['alertCountdown','countdown'],['alertVibration','vibration']])$(id).onchange=()=>{alertPrefs[k]=$(id).checked;localStorage.setItem('axiom-alerts',JSON.stringify(alertPrefs))};if(!['ambient','playback','auto'].includes(alertPrefs.audioMode))alertPrefs.audioMode='ambient';if(!Number.isFinite(Number(alertPrefs.volume)))alertPrefs.volume=65;alertPrefs.volume=Math.max(0,Math.min(100,Number(alertPrefs.volume)));$('audioMode').value=alertPrefs.audioMode;$('alertVolume').value=alertPrefs.volume;$('alertVolumeValue').textContent=alertPrefs.volume+'%';$('audioMode').onchange=()=>{alertPrefs.audioMode=$('audioMode').value;saveAlertPrefs();audioStatus('Modo guardado. Pulsa Probar aviso para activarlo.');};$('alertVolume').oninput=()=>{alertPrefs.volume=Number($('alertVolume').value);$('alertVolumeValue').textContent=alertPrefs.volume+'%';saveAlertPrefs()};$('alertTest').onclick=async()=>{s.sound=true;save();render();const ok=await unlockAudio();announce('Aviso de prueba','start');$('alertTest').textContent=ok?'Aviso enviado · ¿lo escuchaste?':'Audio no disponible · revisa el aviso'};async function keepAwake(){try{if(wake&&!wake.released)return;wake=await navigator.wakeLock.request('screen');$('wakeStatus').textContent='Protección de pantalla activa';wake.addEventListener('release',()=>{$('wakeStatus').textContent='Protección liberada por iOS; revisa modo de bajo consumo.'})}catch{$('wakeStatus').textContent='Protección no disponible; revisa modo de bajo consumo.'}}$('wake').onclick=()=>{wantWake=true;keepAwake()};document.addEventListener('visibilitychange',()=>{save();tick();if(document.hidden){cancelCountdown();alertPrev=null}if(!document.hidden&&wantWake&&s.i<B.length)keepAwake()});for(let id of ['cal','hr','rpe','energy','notes']){$(id).value=s.fields[id]||'';$(id).oninput=()=>{s.fields[id]=$(id).value;save();syncArchive()}}$('export').onclick=()=>{$('out').hidden=false;$('out').value=['AXIOM Training — '+title,...recordLines(),...s.flow.flatMap((v,i)=>v.status==='paused'?[B[i][0]+' · pausado: '+fmt(v.e)+' · rondas '+v.r]:i===s.i?[B[i][0]+' · activo: '+fmt(elapsed())+' · rondas '+s.r]:[]),...s.attempts.flatMap(v=>['Intento anterior: '+B[v.block][0],...Object.entries(v.sets).flatMap(([k,rows])=>rows.map((r,n)=>B[v.block][4][k.split('-')[1]]+' | Serie '+(n+1)+': '+r.kg+' kg × '+r.reps+' | RPE '+r.rpe+' | '+(r.done?'Hecho':'Pendiente'))),...Object.entries(v.loads).map(([k,val])=>B[v.block][4][k.split('-')[1]]+': '+val+' kg')]),...Object.entries(s.loads).map(([k,v])=>{let [i,j]=k.split('-');return B[i][4][j]+': '+v+' kg'}),...setReport(),...(s.substitutions||[]).map(x=>'Sustitución: '+x.from+' → '+x.to),...Object.entries(s.fields).map(([k,v])=>k+': '+v)].join('\n');$('out').select()};$('reset').onclick=()=>{if(confirm('¿Borrar la sesión actual?')){const plan=s.plan;s=fresh();s.plan=plan;save();location.reload()}};
+const historyKey='gainmode-history-v4';function getHistory(){try{return parseTrainingData(localStorage.getItem(historyKey)||'[]')}catch{return []}}function archive(){try{const h=getHistory();s.archiveId=s.archiveId||new Date().toISOString();const entry={date:s.archiveId,title,blocks:B,records:s.records,attempts:s.attempts,flow:s.flow,loads:s.loads,sets:s.sets,fields:s.fields,substitutions:s.substitutions||[]};const n=h.findIndex(x=>x.date===s.archiveId);if(n<0)h.push(entry);else h[n]=entry;localStorage.setItem(historyKey,JSON.stringify(h));showHistory()}catch{$('importStatus').textContent='No se pudo guardar historial; exporta el reporte.'}}function showHistory(){$('history').textContent=getHistory().map(h=>h.date.slice(0,10)+' · '+h.title+' · '+fmt(h.records.reduce((a,v)=>a+(v?.time||0),0)+(h.attempts||[]).reduce((a,v)=>a+v.time,0))).join('\n')||'Sin sesiones archivadas';$('history').style.whiteSpace='pre-line'}$('backup').onclick=()=>{$('backupOut').hidden=false;$('backupOut').value=JSON.stringify(getHistory(),null,2);$('backupOut').select()};$('example').onclick=()=>{$('routineInput').value=JSON.stringify({title:'Lower 01',blocks:DEFAULT.map((b,i)=>[...b,i===4?'emom':i===3?'for_time':'rounds'])},null,2)};function importPlan(){try{const p=parseTrainingData($('routineInput').value.trim().replace(/^```(?:json)?/i,'').replace(/```$/,''));
+if(p?.sessions!==undefined)return importSchedule(p.sessions);
+if(p?.date!==undefined && p.blocks && /^\d{4}-\d{2}-\d{2}$/.test(p.date))return importSchedule([p]);
+if(typeof p.title!=='string'||!p.title.trim()||!Array.isArray(p.blocks)||!p.blocks.length||p.blocks.length>30||!p.blocks.every(b=>Array.isArray(b)&&typeof b[0]==='string'&&Number.isInteger(b[1])&&b[1]>0&&b[1]<=7200&&Number.isInteger(b[2])&&b[2]>0&&b[2]<=200&&Number.isInteger(b[3])&&b[3]>=0&&b[3]<=600&&Array.isArray(b[4])&&b[4].length>0&&b[4].every(x=>typeof x==='string')&&['rounds','emom','for_time','amrap'].includes(b[5])))throw Error('Formato inválido. Usa Ver formato.');storePlan(p);if(!plans().some(x=>JSON.stringify(x)===JSON.stringify(p)))throw Error('No se pudo verificar el guardado de la rutina.');if(JSON.stringify(currentPlan())===JSON.stringify(p)){showPage('home');dashboard();return}if(!hasProgress()||completed()===B.length){selectPlan(p,'home');return}$('importStatus').textContent='Rutina guardada. Tu sesión en curso se conserva.';dashboard();showPage('home')}catch(e){$('importStatus').textContent=e.message}}$('importRoutine').onclick=importPlan;function receiveLink(){if(!location.hash.startsWith('#workout='))return;try{$('routineInput').value=decodeURIComponent(location.hash.slice(9));$('importPanel').open=true;sessionStorage.setItem('axiomPage','import');if(typeof showPage==='function')showPage('import');$('importStatus').textContent='Rutina recibida por enlace. Pulsa Importar para confirmar.';history.replaceState(null,'',location.pathname+location.search)}catch{$('importStatus').textContent='Enlace inválido'}}window.addEventListener('hashchange',receiveLink);showHistory();
 let viewing=null;
 function syncArchive(){if(s.archiveId)archive()}
 function renderNav(){const root=$('blockNav');root.replaceChildren();B.forEach((b,i)=>{const a=document.createElement('button');a.style.cssText='display:block;width:100%;text-align:left;margin:6px 0';a.textContent=({done:'✓ ',active:'▶ ',paused:'Ⅱ ',pending:'○ '}[s.flow[i].status])+b[0]+' · '+({done:'Completado',active:'Activo',paused:'Pausado',pending:'Pendiente'}[s.flow[i].status]);a.onclick=()=>{viewing=i===s.i?null:i;renderNav()};root.append(a)});const review=$('review');review.hidden=viewing===null;$('activeBlock').hidden=viewing!==null;review.replaceChildren();if(viewing===null)return;const i=viewing,b=B[i];const back=document.createElement('button');back.textContent=s.i===B.length?'Volver al resumen':'Volver al bloque activo';back.onclick=()=>{viewing=null;render()};review.append(back);const heading=document.createElement('h2');heading.textContent=b[0];review.append(heading);const info=document.createElement('p');info.textContent='Tiempo registrado: '+fmt(s.flow[i].e)+' · Rondas: '+s.flow[i].r;review.append(info);const actions=s.flow[i].status==='done'?[['resume','Reanudar bloque'],['repeat','Repetir (conservar intento anterior)'],['restart','Reiniciar (borrar intento actual)']]:[['resume','Activar / continuar bloque']];for(const [action,label] of actions){const a=document.createElement('button');a.textContent=label;a.className=action==='resume'?'primary':'';a.onclick=()=>activate(i,action);review.append(a)}if(isStrength(i))strengthFlow(review,i);else b[4].forEach((v,j)=>{const d=document.createElement('div');d.className='line';const label=document.createElement('span');label.textContent=v;d.append(label);if(/kg/i.test(v)){const k=i+'-'+j,a=document.createElement('input');a.inputMode='decimal';a.placeholder='kg real';a.value=s.loads[k]||'';a.oninput=()=>{s.loads[k]=a.value.replace(',','.');save();syncArchive()};d.append(a)}d.append(infoCard(v,i,j));review.append(d)});const nav=document.createElement('div');for(const [offset,label] of [[-1,'Anterior'],[1,'Siguiente']]){const a=document.createElement('button');a.textContent=label;a.disabled=!B[i+offset];a.onclick=()=>{viewing=i+offset===s.i?null:i+offset;renderNav()};nav.append(a)}review.append(nav);if(s.flow[i].status==='done'){const note=document.createElement('small');note.textContent='Puedes editar registros sin cambiar el tiempo guardado. El cronómetro activo continúa si estaba en marcha.';review.append(note)}}
@@ -413,13 +494,19 @@ function legacyPilotDiagram(name){const x=pilotAnatomy[name],wrap=document.creat
 
 function diagram(name){if(anatomy[name] || pilotAnatomy[name])return pilotDiagram(name);const [a,b,gear,labels]=visualPoses[name];const wrap=document.createElement('div');wrap.className='posegrid';for(const [i,p] of [a,b].entries()){const [hx,hy,sx,sy,px,py,kx,ky,ax,ay,ex,ey,wx,wy,k2x,k2y,a2x,a2y]=p;const line=(x,y,X,Y)=>`<path d="M${x} ${y}L${X} ${Y}"/>`;let eq='';const has=t=>gear.split(' ').includes(t);if(has('bench'))eq+='<path d="M12 75H83M25 75V108M76 75V108"/>';if(has('hipbench'))eq+='<path d="M8 70H40V108M8 70V108"/>';if(has('seat'))eq+='<path d="M29 36V68H68M45 68V108"/>';if(has('step'))eq+='<path d="M85 78H128V108H85Z"/>';if(has('rearstep'))eq+='<path d="M4 86H28V108H4Z"/>';if(has('db')||has('bar'))eq+=`<path d="M${wx-11} ${wy}h22M${wx-9} ${wy-5}v10M${wx+9} ${wy-5}v10"/>`;if(has('kb')||has('ball'))eq+=`<circle cx="${wx}" cy="${wy+7}" r="7"/>`;if(has('pullbar'))eq+='<path d="M20 8H120M20 8V108M120 8V108"/>';if(has('cable')||has('ski'))eq+=`<path d="M130 8V108M130 ${has('ski')?8:wy}L${wx} ${wy}"/>`;if(has('erg'))eq+='<path d="M15 92H125L130 62M55 80V92"/><circle cx="125" cy="65" r="10"/>';if(has('bike'))eq+='<circle cx="63" cy="88" r="20"/><path d="M63 88L48 65H35M63 88L98 48V25"/>';if(has('sled'))eq+='<path d="M105 108H137M117 108V43M137 108V43"/>';if(has('rope'))eq+=`<path d="M${wx} ${wy}L138 105"/>`;if(has('bag'))eq+=`<rect x="${sx-13}" y="${sy-8}" width="26" height="12" rx="5"/>`;if(has('legpress'))eq+='<path d="M12 48L55 91H90M100 28L132 60"/>';const d=document.createElement('div');d.innerHTML=`<svg viewBox="-8 -18 160 140" role="img" aria-label="${labels[i]}"><g stroke="#60748a" stroke-width="3" fill="none" stroke-linejoin="round"><path d="M5 109H135"/>${eq}</g>${figure(p)}${i===1?motion(a,b):''}</svg><small>${labels[i]}</small>`;wrap.append(d)}const m=document.createElement('div');m.className='visualmuscles';m.textContent='Músculos principales: '+(LIB.find(x=>x.name===name)?.muscles||'');wrap.append(m);return wrap}
 function infoCard(v,i,j){const x=lookup(v),d=document.createElement('details');d.className='exercise-info';const sum=document.createElement('summary');sum.textContent='Técnica y alternativas';d.append(sum);if(!x){const p=document.createElement('p');p.textContent='Ejercicio todavía no incluido en la biblioteca.';d.append(p);return d}for(const t of [x.muscles,x.tech,'Evita: '+x.error]){const p=document.createElement('p');p.textContent=t;d.append(p)}if(anatomy[x.name] || visualPoses[x.name]){d.append(diagram(x.name));const p=document.createElement('small');p.textContent='Esquema orientativo, no representación anatómica exacta.';d.append(p)}for(const alt of x.alts){const a=document.createElement('button');a.textContent='Cambiar a '+alt;a.onclick=()=>replaceExercise(i,j,alt);d.append(a)}return d}
-function replaceExercise(i,j,alt){const k=i+'-'+j;const used=(s.sets[k]||[]).some(r=>r.done||r.kg||r.reps||r.rpe)||s.loads[k]||s.flow[i].r>0||s.flow[i].status==='done'||s.attempts.some(a=>a.block===i);if(used){alert('Este ejercicio tiene registros o intentos previos. No se sustituye para conservar el historial.');return}if(!confirm('¿Sustituir por '+alt+'? Revisa la carga y las repeticiones: no se transfieren automáticamente.'))return;const old=B[i][4][j];B=JSON.parse(JSON.stringify(B));B[i][4][j]=alt+' · ajustar objetivo';s.plan={title,blocks:B.map((b,n)=>[...b.slice(0,5),b[5]||((b[0]==='HYROX EMOM')?'emom':(b[0]==='BIGG Ladder')?'for_time':'rounds')])};B=s.plan.blocks;s.substitutions=s.substitutions||[];s.substitutions.push({block:i,exercise:j,from:old,to:alt});render();syncArchive()}
+function replaceExercise(i,j,alt){const k=i+'-'+j;const used=(s.sets[k]||[]).some(r=>r.done||r.kg||r.reps||r.rpe)||s.loads[k]||s.flow[i].r>0||s.flow[i].status==='done'||s.attempts.some(a=>a.block===i);if(used){alert('Este ejercicio tiene registros o intentos previos. No se sustituye para conservar el historial.');return}if(!confirm('¿Sustituir por '+alt+'? Revisa la carga y las repeticiones: no se transfieren automáticamente.'))return;const old=B[i][4][j];const updated=currentPlan();updated.blocks=JSON.parse(JSON.stringify(updated.blocks));updated.blocks[i][4][j]=alt+' · ajustar objetivo';s.plan=updated;B=s.plan.blocks;s.substitutions=s.substitutions||[];s.substitutions.push({block:i,exercise:j,from:old,to:alt});render();syncArchive()}
 const favKey='axiom-favorites-v53';function favorites(){try{return JSON.parse(localStorage.getItem(favKey)||'[]')}catch{return []}}
 function exerciseHistory(x){const out=[];for(const h of getHistory().slice().reverse()){(h.blocks||[]).forEach((b,i)=>b[4].forEach((v,j)=>{if(lookup(v)?.name!==x.name)return;const k=i+'-'+j;for(const r of (h.sets?.[k]||[])){if(r.done&&(r.kg||r.reps||r.rpe))out.push({date:h.date,kg:r.kg,reps:r.reps,rpe:r.rpe})}if(h.loads?.[k])out.push({date:h.date,kg:h.loads[k]})}))}return out}
 function library(){const root=$('libraryResults'),q=$('librarySearch').value.toLowerCase(),eq=$('libEquipment').value,mu=$('libMuscle').value,f=favorites();root.replaceChildren();for(const x of LIB.filter(x=>(x.name+' '+x.muscles+' '+x.aliases.join(' ')).toLowerCase().includes(q)&&(!eq||x.equipment===eq)&&(!mu||x.muscles.includes(mu))&&(!$('libFav').checked||f.includes(x.name)))){const d=document.createElement('details'),a=document.createElement('summary');a.textContent=(f.includes(x.name)?'★ ':'')+x.name;d.append(a);const star=document.createElement('button');star.textContent=f.includes(x.name)?'Quitar favorito':'Añadir favorito';star.onclick=()=>{const v=favorites();localStorage.setItem(favKey,JSON.stringify(v.includes(x.name)?v.filter(n=>n!==x.name):[...v,x.name]));library()};d.append(star);for(const t of [x.muscles+' · '+x.equipment,x.tech,'Evita: '+x.error,'Alternativas: '+x.alts.join(', ')]){const p=document.createElement('p');p.textContent=t;d.append(p)}if(anatomy[x.name] || visualPoses[x.name]){d.append(diagram(x.name));const note=document.createElement("small");note.textContent="Esquemas orientativos; consulta las indicaciones de técnica.";d.append(note)}const hist=exerciseHistory(x),p=document.createElement('p');p.textContent=hist.length?'Últimos registros: '+hist.slice(0,6).map(r=>String(r.date).slice(0,10)+' · '+(r.kg||'—')+' kg × '+(r.reps||'—')+' · RPE '+(r.rpe||'—')).join(' / '):'Sin registros archivados';d.append(p);root.append(d)}}
 const filters=document.createElement('div');filters.className='axiom-library-filters';for(const [id,label,values] of [['libEquipment','Equipamiento',LIB.map(x=>x.equipment)],['libMuscle','Grupo muscular',LIB.flatMap(x=>x.muscles.split(', '))]]){const field=document.createElement('label');field.className='filter-field';const caption=document.createElement('span');caption.textContent=label;const el=document.createElement('select');el.id=id;el.dataset.empty='true';for(const v of ['',...new Set(values)]){const o=document.createElement('option');o.value=v;o.textContent=v||'Todos';el.append(o)}el.onchange=()=>{el.dataset.empty=String(!el.value);library()};field.append(caption,el);filters.append(field)}const fl=document.createElement('label'),fc=document.createElement('input');fl.className='filter-favorite';fc.type='checkbox';fc.id='libFav';fc.onchange=library;fl.append(fc,' Favoritos');filters.append(fl);const reset=document.createElement('button');reset.type='button';reset.className='filter-reset';const resetIcon=document.createElement('span');resetIcon.textContent='↻';resetIcon.setAttribute('aria-hidden','true');reset.append(resetIcon,' Limpiar filtros');reset.onclick=()=>{for(const id of ['libEquipment','libMuscle']){$(id).value='';$(id).dataset.empty='true'}fc.checked=false;$('librarySearch').value='';library()};filters.append(reset);$('libraryResults').before(filters);$('librarySearch').oninput=library;library();
 
-const planKey='axiom-plans-v51';function plans(){try{return JSON.parse(localStorage.getItem(planKey)||'[]')}catch{return []}}function storePlan(p){const a=plans();if(!a.some(x=>JSON.stringify(x)===JSON.stringify(p)))a.push(p);localStorage.setItem(planKey,JSON.stringify(a));mirrorWrite()}function currentPlan(){return {title,blocks:B.map((b,i)=>[...b.slice(0,5),mode(i)])}}function showPage(page){if(page==='coach'){ $('proposal').replaceChildren();refreshCoach() }$('homePage').hidden=page!=='home';document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==page);document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('selected',x.dataset.go===page));sessionStorage.setItem('axiomPage',page);window.scrollTo(0,0)}function hasProgress(){return !!(s.t!==null||s.e>0||s.r>0||s.records.some(Boolean)||(s.attempts||[]).length||Object.values(s.loads||{}).some(v=>String(v).trim())||Object.values(s.sets||{}).some(rows=>rows.some(r=>r.done||r.kg||r.reps||r.rpe))||Object.values(s.fields||{}).some(Boolean))}function selectPlan(p,page){storePlan(currentPlan());const next=fresh();next.sound=s.sound;next.plan=JSON.parse(JSON.stringify(p));try{localStorage.setItem(key,JSON.stringify(next));}catch(e){alert('No se pudo guardar la rutina. La sesión actual se conserva.');return}cancelCountdown();s=next;B=next.plan.blocks;title=next.plan.title;viewing=null;alertPrev=null;lastCue='';alertUntil=0;$('alertBanner').textContent='';initFlow();render();dashboard();showPage(page)}function launch(p){if(JSON.stringify(currentPlan())===JSON.stringify(p)&&completed()<B.length){showPage('train');return}if(hasProgress()&&completed()<B.length&&!confirm('¿Iniciar esta rutina? La sesión actual se reemplazará. Exporta un respaldo si deseas conservar su progreso.'))return;selectPlan(p,'train')}function dashboard(){ $('dashDate').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});const done=completed();$('dashProgress').value=B.length?100*done/B.length:0;$('dashState').textContent=done===B.length?'SESIÓN COMPLETADA':hasProgress()?'SESIÓN EN CURSO':'ENTRENAMIENTO ACTUAL';$('dashStart').textContent=done===B.length?'Ver sesión':hasProgress()?'Continuar entrenamiento':'Iniciar entrenamiento'; $('dashTitle').textContent=title;$('dashMeta').textContent=Math.round(B.reduce((a,b)=>a+b[1],0)/60)+' min · '+completed()+'/'+B.length+' bloques completados';const root=$('savedPlans');root.replaceChildren();plans().forEach((p,i)=>{const d=document.createElement('div');d.className='savedrow';const t=document.createElement('strong');t.textContent=p.title;const b=document.createElement('button');b.textContent='Iniciar';b.onclick=()=>launch(p);const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>{if(confirm('¿Eliminar rutina guardada?')){const a=plans();a.splice(i,1);localStorage.setItem(planKey,JSON.stringify(a));mirrorWrite();dashboard()}};d.append(t,b,del);root.append(d)});if(!root.children.length)root.textContent='Importa o guarda una rutina.';const h=getHistory(),now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7);const end=new Date(mon);end.setDate(end.getDate()+7);const wh=h.filter(x=>new Date(x.date)>=mon&&new Date(x.date)<end);$('week').replaceChildren();['L','M','X','J','V','S','D'].forEach((day,i)=>{const el=document.createElement('span'),d=new Date(mon);d.setDate(d.getDate()+i);el.textContent=day;const b=document.createElement('b');const hit=wh.some(x=>new Date(x.date).toDateString()===d.toDateString());b.textContent=hit?'✓':String(d.getDate());el.classList.toggle('done',hit);el.classList.toggle('today',d.toDateString()===now.toDateString());el.append(b);$('week').append(el)});$('weekCount').textContent=wh.length;$('weekMinutes').textContent=Math.round(wh.reduce((a,h)=>a+h.records.reduce((n,r)=>n+(r?.time||0),0)+(h.attempts||[]).reduce((n,r)=>n+r.time,0),0)/60);$('weekStats').textContent=wh.length+' sesiones · '+Math.round(wh.reduce((a,h)=>a+h.records.reduce((n,r)=>n+(r?.time||0),0)+(h.attempts||[]).reduce((n,r)=>n+r.time,0),0)/60)+' min registrados';const hist=$('history');hist.replaceChildren();h.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='savedrow';d.textContent=x.date.slice(0,10)+' · '+x.title;const b=document.createElement('button');b.textContent='Repetir';b.onclick=()=>launch({title:x.title,blocks:x.blocks.map((v,i)=>[...v.slice(0,5),v[5]||'rounds'])});d.append(b);hist.append(d)});if(!h.length)hist.textContent='Sin sesiones archivadas'}document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{dashboard();showPage(b.dataset.go)});$('dashStart').onclick=()=>showPage('train');$('goImport').onclick=()=>{$('importPanel').open=true;showPage('import')};$('saveCurrent').onclick=()=>{storePlan(currentPlan());dashboard()};$('restartBlock').onclick=()=>{$('restartOptions').hidden=false};$('restartCancel').onclick=()=>{$('restartOptions').hidden=true};function restartActive(keep){if(!B[s.i]||!confirm('¿Reiniciar este bloque?'))return;const i=s.i,weights={};if(keep){for(const [k,rows] of Object.entries(s.sets))if(k.startsWith(i+'-'))weights[k]=rows.map(r=>({kg:r.kg||'',reps:'',rpe:'',done:false}));}const loads=keep?Object.fromEntries(Object.entries(s.loads).filter(([k])=>k.startsWith(i+'-'))):{};clearBlock(i);Object.assign(s.sets,weights);Object.assign(s.loads,loads);s.records[i]=null;Object.assign(s.flow[i],{status:'active',e:0,r:0,rest:0});s.e=0;s.r=0;s.rest=0;s.t=null;lastCue='';$('restartOptions').hidden=true;save();render();syncArchive()}$('restartKeep').onclick=()=>restartActive(true);$('restartClear').onclick=()=>restartActive(false);function backupMessage(t){$('backupStatus').textContent=t}
+const planKey='axiom-plans-v51';function plans(){try{return parseTrainingData(localStorage.getItem(planKey)||'[]')}catch{return []}}function storePlan(p){const a=plans();if(!a.some(x=>(x.autoDate&&x.title===p.title)||(p.date&&p.date===x.date)||JSON.stringify(x)===JSON.stringify(p)))a.push(p);localStorage.setItem(planKey,JSON.stringify(a));mirrorWrite()}function currentPlan(){return {...(s.plan?.date?{date:s.plan.date}:{}),title,blocks:B.map((b,i)=>[...b.slice(0,5),mode(i)])}}function showPage(page){
+  if(page==='athlete') editAthlete();
+  if(page==='coach'||page==='home') athleteSummary();
+  if(page==='coach'){ $('proposal').replaceChildren();refreshCoach() }$('homePage').hidden=page!=='home';document.querySelectorAll('[data-page]').forEach(x=>x.hidden=x.dataset.page!==page);document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('selected',x.dataset.go===page));sessionStorage.setItem('axiomPage',page);window.scrollTo(0,0)}function hasProgress(){return !!(s.t!==null||s.e>0||s.r>0||s.records.some(Boolean)||(s.attempts||[]).length||Object.values(s.loads||{}).some(v=>String(v).trim())||Object.values(s.sets||{}).some(rows=>rows.some(r=>r.done||r.kg||r.reps||r.rpe))||Object.values(s.fields||{}).some(Boolean))}function selectPlan(p,page){storePlan(currentPlan());const next=fresh();next.sound=s.sound;next.plan=JSON.parse(JSON.stringify(p));try{localStorage.setItem(key,JSON.stringify(next));}catch(e){alert('No se pudo guardar la rutina. La sesión actual se conserva.');return}cancelCountdown();s=next;B=next.plan.blocks;title=next.plan.title;viewing=null;alertPrev=null;lastCue='';alertUntil=0;$('alertBanner').textContent='';initFlow();render();dashboard();showPage(page)}function launch(p){if((JSON.stringify(currentPlan())===JSON.stringify(p)||(p.date&&s.plan?.date===p.date&&JSON.stringify(s.plan)===JSON.stringify(p)))&&completed()<B.length){showPage('train');return}if(hasProgress()&&completed()<B.length&&!confirm('¿Iniciar esta rutina? La sesión actual se reemplazará. Exporta un respaldo si deseas conservar su progreso.'))return;selectPlan(p,'train')}function dashboard(){
+  lastCalendarDay=localDay(new Date());
+  dailySession();
+   $('dashDate').textContent=new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'});const done=completed();$('dashProgress').value=B.length?100*done/B.length:0;$('dashState').textContent=done===B.length?'SESIÓN COMPLETADA':hasProgress()?'SESIÓN EN CURSO':'ENTRENAMIENTO ACTUAL';$('dashStart').textContent=done===B.length?'Ver sesión':hasProgress()?'Continuar entrenamiento':'Iniciar entrenamiento'; $('dashTitle').textContent=title;$('dashMeta').textContent=Math.round(B.reduce((a,b)=>a+b[1],0)/60)+' min · '+completed()+'/'+B.length+' bloques completados';const root=$('savedPlans');root.replaceChildren();plans().forEach((p,i)=>{const d=document.createElement('div');d.className='savedrow';const t=document.createElement('strong');t.textContent=p.title;const b=document.createElement('button');b.textContent='Iniciar';b.onclick=()=>launch(p);const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>{if(confirm('¿Eliminar rutina guardada?')){const a=plans();a.splice(i,1);localStorage.setItem(planKey,JSON.stringify(a));mirrorWrite();dashboard()}};d.append(t,b,del);root.append(d)});if(!root.children.length)root.textContent='Importa o guarda una rutina.';const h=getHistory(),now=new Date(),mon=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()+6)%7);const end=new Date(mon);end.setDate(end.getDate()+7);const wh=h.filter(x=>new Date(x.date)>=mon&&new Date(x.date)<end);$('week').replaceChildren();['L','M','X','J','V','S','D'].forEach((day,i)=>{const el=document.createElement('span'),d=new Date(mon);d.setDate(d.getDate()+i);el.textContent=day;const b=document.createElement('b');const hit=wh.some(x=>new Date(x.date).toDateString()===d.toDateString());b.textContent=hit?'✓':String(d.getDate());el.classList.toggle('done',hit);el.classList.toggle('today',d.toDateString()===now.toDateString());el.append(b);$('week').append(el)});$('weekCount').textContent=wh.length;$('weekMinutes').textContent=Math.round(wh.reduce((a,h)=>a+h.records.reduce((n,r)=>n+(r?.time||0),0)+(h.attempts||[]).reduce((n,r)=>n+r.time,0),0)/60);$('weekStats').textContent=wh.length+' sesiones · '+Math.round(wh.reduce((a,h)=>a+h.records.reduce((n,r)=>n+(r?.time||0),0)+(h.attempts||[]).reduce((n,r)=>n+r.time,0),0)/60)+' min registrados';const hist=$('history');hist.replaceChildren();h.slice().reverse().forEach(x=>{const d=document.createElement('div');d.className='savedrow';d.textContent=x.date.slice(0,10)+' · '+x.title;const b=document.createElement('button');b.textContent='Repetir';b.onclick=()=>launch({title:x.title,blocks:x.blocks.map((v,i)=>[...v.slice(0,5),v[5]||'rounds'])});d.append(b);hist.append(d)});if(!h.length)hist.textContent='Sin sesiones archivadas'}document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{dashboard();showPage(b.dataset.go)});$('dashStart').onclick=()=>showPage('train');$('goImport').onclick=()=>{$('importPanel').open=true;showPage('import')};$('saveCurrent').onclick=()=>{storePlan(currentPlan());dashboard()};$('restartBlock').onclick=()=>{$('restartOptions').hidden=false};$('restartCancel').onclick=()=>{$('restartOptions').hidden=true};function restartActive(keep){if(!B[s.i]||!confirm('¿Reiniciar este bloque?'))return;const i=s.i,weights={};if(keep){for(const [k,rows] of Object.entries(s.sets))if(k.startsWith(i+'-'))weights[k]=rows.map(r=>({kg:r.kg||'',reps:'',rpe:'',done:false}));}const loads=keep?Object.fromEntries(Object.entries(s.loads).filter(([k])=>k.startsWith(i+'-'))):{};clearBlock(i);Object.assign(s.sets,weights);Object.assign(s.loads,loads);s.records[i]=null;Object.assign(s.flow[i],{status:'active',e:0,r:0,rest:0});s.e=0;s.r=0;s.rest=0;s.t=null;lastCue='';$('restartOptions').hidden=true;save();render();syncArchive()}$('restartKeep').onclick=()=>restartActive(true);$('restartClear').onclick=()=>restartActive(false);function backupMessage(t){$('backupStatus').textContent=t}
 function backupPayload(){const session=JSON.parse(JSON.stringify(s));session.e=elapsed();session.t=null;if(session.flow?.[session.i]){Object.assign(session.flow[session.i],{e:session.e,r:session.r,rest:session.rest})}return {version:1,app:'AXIOM Training',createdAt:new Date().toISOString(),session,history:getHistory(),plans:plans(),favorites:favorites(),coach:readProfile(),alertPrefs:{...alertPrefs}}}
 function backupFile(){const date=new Date();const stamp=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');return new File([JSON.stringify(backupPayload(),null,2)],'AXIOM_Backup_'+stamp+'.json',{type:'application/json'})}
 function downloadFile(file){const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);backupMessage('Descarga solicitada. Comprueba el archivo en Archivos > Descargas.')}
@@ -429,7 +516,7 @@ const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);const nonneg=x=>ty
 function validBlocks(bs){return Array.isArray(bs)&&bs.length>0&&bs.length<=30&&bs.every(b=>Array.isArray(b)&&typeof b[0]==='string'&&Number.isInteger(b[1])&&b[1]>0&&b[1]<=7200&&Number.isInteger(b[2])&&b[2]>0&&b[2]<=200&&Number.isInteger(b[3])&&b[3]>=0&&b[3]<=600&&Array.isArray(b[4])&&b[4].length>0&&b[4].every(x=>typeof x==='string')&&(b[5]===undefined||['rounds','emom','for_time','amrap'].includes(b[5])))}
 function validPlan(p){return obj(p)&&typeof p.title==='string'&&validBlocks(p.blocks)}
 function validateBackup(v){if(!obj(v)||v.version!==1||!obj(v.session)||!Array.isArray(v.history)||!Array.isArray(v.plans)||!v.plans.every(validPlan))throw Error('Archivo AXIOM no válido o incompatible.');const q=v.session,bs=q.plan?.blocks||DEFAULT;if((q.plan&&!validPlan(q.plan))||!Number.isInteger(q.i)||q.i<0||q.i>bs.length||!nonneg(q.e)||!nonneg(q.r)||!nonneg(q.rest)||!Array.isArray(q.records)||!obj(q.loads)||!obj(q.sets||{})||!obj(q.fields||{}))throw Error('Sesión de respaldo no válida.');if(q.flow!==undefined&&(!Array.isArray(q.flow)||q.flow.length!==bs.length||!q.flow.every(f=>obj(f)&&['active','pending','paused','done'].includes(f.status)&&nonneg(f.e)&&nonneg(f.r)&&nonneg(f.rest))))throw Error('Progreso de bloques no válido.');if(!v.history.every(h=>obj(h)&&typeof h.title==='string'&&validBlocks(h.blocks)&&Array.isArray(h.records)))throw Error('Historial no válido.');return v}
-function restoreText(raw){try{const v=validateBackup(JSON.parse(raw));if(!confirm('Recuperar '+v.history.length+' sesiones y '+v.plans.length+' rutinas guardadas? Se reemplazarán los datos actuales. Guarda antes una copia si deseas conservarlos.')){backupMessage('Recuperación cancelada.');return}const q=v.session;if(nonneg(q.t)&&q.t>0){const end=Date.parse(v.createdAt||'');if(Number.isFinite(end))q.e+=Math.max(0,(end-q.t)/1000)}q.t=null;const keys=[key,historyKey,planKey],data=[q,v.history,v.plans];if(obj(v.coach)){keys.push(profileKey);data.push(v.coach)}if(Array.isArray(v.favorites)&&v.favorites.every(n=>typeof n==='string')){keys.push(favKey);data.push(v.favorites)}if(obj(v.alertPrefs)){keys.push('axiom-alerts');data.push({...alertPrefs,...v.alertPrefs})}const old=keys.map(k=>localStorage.getItem(k)),values=data.map(x=>JSON.stringify(x));try{keys.forEach((k,i)=>localStorage.setItem(k,values[i]))}catch(e){keys.forEach((k,i)=>{if(old[i]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[i])});throw Error('No hay espacio suficiente para restaurar.')}s=q;B=q.plan?.blocks||DEFAULT;title=q.plan?.title||'Lower 01';initFlow();mirrorWrite();alert('Copia recuperada. La sesión se abrirá en pausa.');location.reload()}catch(e){backupMessage('No se recuperó la copia: '+e.message)}}
+function restoreText(raw){try{const v=validateBackup(parseTrainingData(raw));if(!confirm('Recuperar '+v.history.length+' sesiones y '+v.plans.length+' rutinas guardadas? Se reemplazarán los datos actuales. Guarda antes una copia si deseas conservarlos.')){backupMessage('Recuperación cancelada.');return}const q=v.session;if(nonneg(q.t)&&q.t>0){const end=Date.parse(v.createdAt||'');if(Number.isFinite(end))q.e+=Math.max(0,(end-q.t)/1000)}q.t=null;const keys=[key,historyKey,planKey],data=[q,v.history,v.plans];if(obj(v.coach)){keys.push(profileKey);data.push(v.coach)}if(Array.isArray(v.favorites)&&v.favorites.every(n=>typeof n==='string')){keys.push(favKey);data.push(v.favorites)}if(obj(v.alertPrefs)){keys.push('axiom-alerts');data.push({...alertPrefs,...v.alertPrefs})}const old=keys.map(k=>localStorage.getItem(k)),values=data.map(x=>JSON.stringify(x));try{keys.forEach((k,i)=>localStorage.setItem(k,values[i]))}catch(e){keys.forEach((k,i)=>{if(old[i]===null)localStorage.removeItem(k);else localStorage.setItem(k,old[i])});throw Error('No hay espacio suficiente para restaurar.')}s=q;B=q.plan?.blocks||DEFAULT;title=q.plan?.title||'Lower 01';initFlow();mirrorWrite();alert('Copia recuperada. La sesión se abrirá en pausa.');location.reload()}catch(e){backupMessage('No se recuperó la copia: '+e.message)}}
 $('restoreBackup').onclick=()=>{$('backupFile').value='';$('backupFile').click()};$('backupFile').onchange=async()=>{const f=$('backupFile').files[0];if(!f)return;try{restoreText(await f.text())}catch(e){backupMessage('No se pudo leer el archivo: '+e.message)}};
 $('manualBackup').onclick=()=>{$('fullData').value=JSON.stringify(backupPayload(),null,2);$('fullData').select()};$('manualRestore').onclick=()=>restoreText($('fullData').value);// Progreso por series completadas. Las cargas sueltas no acreditan una serie.
 function numeric(value) {
@@ -494,7 +581,27 @@ function bodyZones(name) {
   const text = anatomy[name]?.[1] || pilotAnatomy[name]?.primary.join(' ') || '';
   return zones.flatMap(([,re],i)=>re.test(text)?[i]:[]);
 }
-function makeSession(rows, profile, now) {
+function roundGuide(seconds,rounds,rest){
+  const work=(seconds-rest*(rounds-1))/rounds;
+  if(rounds<2 || work<=0) return '';
+  return rounds+' rondas · ≈ '+fmt(Math.round(work))+' de trabajo por ronda · '+rest+' s de descanso entre rondas';
+}
+// Count scheduled training days in local calendar order, independent of DST.
+function sessionIndex(now,days=[]){
+  const day=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000);
+  const weekday=(now.getDay()+6)%7;
+  const slots=weekNames.filter(d=>days.includes(d));
+  if(!slots.length || !slots.includes(weekNames[weekday])) return day;
+  return Math.floor((day+3)/7)*slots.length+slots.indexOf(weekNames[weekday]);
+}
+function formatGuide(seconds,rounds,rest,kind){
+  if(kind==='emom') return 'EMOM · Cambia de ejercicio cada minuto. Descansa el tiempo que sobre.';
+  if(kind==='for_time') return 'Por tiempo · Completa '+rounds+' vueltas con buena técnica dentro del límite. Descansa cuando lo necesites.';
+  if(kind==='amrap') return 'AMRAP · Suma vueltas a ritmo sostenible hasta el final. Descansa cuando lo necesites.';
+  return roundGuide(seconds,rounds,rest);
+}
+function makeSession(rows, profile, now, variation=0) {
+  const turn=sessionIndex(now,profile.days)+variation;
   const {goal,minutes,gear,level,energy} = profile;
   const light = energy==='Baja', strength=goal==='Fuerza', beginner=level==='Inicial';
   const reps = light ? 6 : strength ? (beginner ? 8 : 6) : goal==='Resistencia' ? 12 : 10;
@@ -505,13 +612,20 @@ function makeSession(rows, profile, now) {
     ['Bird Dog','DB Row','Cable Row','Machine Row','Lat Pulldown'],
     ['Dead Bug','Bird Dog','Pallof Press']
   ];
+  const excluded=new Set(profile.excluded||[]);
+  const hybrid=goal==='HYROX' && !light;
+  if(hybrid){
+    pools[0].unshift('Walking Lunges');
+    pools[1].unshift('Step-back Burpees');
+    pools[2].unshift('Farmer Carry');
+  }
   const recent = rows.filter(r=>now-r.date<48*3600000);
   const used = new Set(), fav = favorites();
   function score(n) {
     const overlap = recent.filter(r=>bodyZones(n).some(z=>bodyZones(r.name).includes(z))).length;
     const previous = rows.find(r=>r.name===n);
     const heavy = previous && now-previous.date<48*3600000 && previous.rpe>=9;
-    const preferred = strength ? ['Leg Press','Machine Chest Press','Barbell Romanian Deadlift','Cable Row'] :
+    const preferred = hybrid ? ['Walking Lunges','Step-back Burpees','Farmer Carry','DB Row'] : strength ? ['Leg Press','Machine Chest Press','Barbell Romanian Deadlift','Cable Row'] :
       goal==='Hipertrofia' ? ['Goblet Squat','DB Bench Press','Leg Curl','DB Row'] :
       ['Reverse Lunges','Push-ups','Glute Bridge','Bird Dog'];
     return overlap*5 + (heavy?10:0) - (preferred.includes(n)?1.5:0) + (fav.includes(n)?-2:0) + (lookup(n).equipment==='Peso corporal' && !light ? 1:0);
@@ -519,26 +633,214 @@ function makeSession(rows, profile, now) {
   const choices = pools.map(pool=>{
     const candidates = pool.filter(n=>{
       const eq=lookup(n).equipment;
-      return !(gear==='Mancuernas' && n==='DB Step-ups') && !used.has(n) && (eq==='Peso corporal' || (!light && (gear==='Gimnasio' || gear===eq)))
+      return !excluded.has(n) && !(gear==='Mancuernas' && n==='DB Step-ups') && !used.has(n) && (eq==='Peso corporal' || (!light && (gear==='Gimnasio' || gear===eq)))
         && !(beginner && (eq==='Barra'||n==='DB Step-ups'));
     });
-    const name=candidates.sort((a,b)=>score(a)-score(b))[0];
+    if(candidates.length>1){
+      const offset=turn%candidates.length;
+      candidates.push(...candidates.splice(0,offset));
+    }
+    const rating=n=>score(n)+candidates.indexOf(n)*0.85;
+    const name=[...candidates].sort((a,b)=>rating(a)-rating(b))[0];
     used.add(name);
     return name;
   });
+  const selected=choices.filter(Boolean).slice(0,minutes===20?4:5);
+  if(selected.length<2) return {error:'No hay suficientes ejercicios compatibles. Revisa el equipo o las exclusiones en tu perfil.'};
+  const fatLoss=goal==='Perder grasa';
+  const cycle=turn%4;
+  const scheme=light ? ['rounds','emom'] : ['rounds','emom','for_time','amrap'];
+  const split=selected.length===5 && cycle===0 ? 2 : Math.ceil(selected.length/2);
+  // Alternate push and pull in the strength block before timed accessories.
+  if(cycle%2 && selected.length>=4) [selected[1],selected[3]]=[selected[3],selected[1]];
+  if(cycle===2 && selected.length>=4) [selected[2],selected[3]]=[selected[3],selected[2]];
+  const first=selected.slice(0,split), second=selected.slice(split);
+  const kind=scheme[turn%scheme.length];
   const rounds=light || minutes===20 ? 2 : (beginner || minutes===35 ? 3 : 4);
-  const rest=light ? 60 : strength ? 90 : goal==='Hipertrofia' ? 60 : 45;
-  const work=minutes*60-420;
-  const block=(label,seconds,list)=>[label,seconds,rounds,rest,list.map(n=>
-    n+' · '+reps+(/Lunges|Step-ups|Bird Dog|Dead Bug|DB Row|Pallof/.test(n)?'/lado':'')),'rounds'];
+  const rest=light ? 60 : hybrid ? 45 : strength ? 90 : goal==='Hipertrofia' ? 60 : 45;
+  const warm=(minutes>=50?360:210)+30*(turn%3);
+  const cool=minutes>=50?240:150;
+  const available=minutes*60-warm-cool;
+  const reserve=fatLoss ? minutes*12 : 0;
+  const breaks=(rounds-1)*rest;
+  const perMove=Math.min([50,60,45,55][cycle],
+    Math.floor((available-reserve-2*breaks)/(rounds*selected.length)));
+  const firstSeconds=first.length*perMove*rounds+breaks;
+  const remaining=available-firstSeconds;
+  const entry=n=>n==='Farmer Carry'?'Farmer Carry · 30 m':
+    n+' · '+reps+(/Lunges|Step-ups|Bird Dog|Dead Bug|DB Row|Pallof/.test(n)?'/lado':'');
+  const prep=[
+    ['Marcha suave y movilidad articular','Air Squats · 6','Glute Bridge · 6'],
+    ['Movilidad de hombros y cadera','Bird Dog · 4/lado','Marcha suave'],
+    ['Marcha progresiva','Dead Bug · 4/lado','Glute Bridge · 6']
+  ][turn%3].filter(v=>!excluded.has(lookup(v)?.name));
   const blocks=[
-    ['Activación',240,1,0,['Marcha suave · 2 min','Air Squats · 6','Glute Bridge · 6'],'rounds'],
-    block('Bloque A',work/2,[choices[0],choices[1]]),
-    block('Bloque B',work/2,minutes===20?choices.slice(2,4):choices.slice(2)),
-    ['Vuelta a la calma',180,1,0,['Caminata suave · 3 min'],'rounds']
+    ['Activación',warm,1,0,prep,'rounds'],
+    [hybrid?'Circuito de fuerza':'Fuerza por rondas',firstSeconds,rounds,rest,first.map(entry),'rounds']
   ];
+  // Timed work is unloaded. Keep loaded movements in conventional sets.
+  const body=['Bird Dog','Dead Bug','Glute Bridge','Air Squats','Reverse Lunges','Push-ups'];
+  const options=body.filter(n=>!excluded.has(n)&&!first.includes(n));
+  if(options.length) options.push(...options.splice(0,turn%options.length));
+  const moves=[...new Set([...second.filter(n=>options.includes(n)),...options])].slice(0,second.length);
+  const timed=kind!=='rounds' && moves.length===second.length;
+  const limit=remaining-reserve;
+  let circuit;
+  if(!timed){
+    circuit=['Series combinadas',second.length*perMove*rounds+breaks,rounds,rest,second.map(entry),'rounds'];
+  }else if(kind==='emom'){
+    const loops=Math.max(1,Math.min(rounds+1,Math.floor(limit/(60*moves.length))));
+    circuit=['EMOM · Por minutos',loops*60*moves.length,loops,0,
+      moves.map(n=>n+' · '+(light?'20':'30')+' s a ritmo cómodo'),'emom'];
+  }else{
+    const duration=Math.min(limit,rounds*(moves.length*50+30));
+    const tasks=moves.map(n=>n+' · '+(/Dog|Bug|Lunges/.test(n)?'4/lado':beginner?'5':'8'));
+    circuit=[kind==='amrap'?'AMRAP · Ritmo continuo':'Por tiempo',duration,rounds,0,tasks,kind];
+  }
+  blocks.push(circuit);
+  let cardio=remaining-circuit[1];
+  if(cardio>=600 && turn%2===1){
+    const pairs=Math.min(5,Math.floor((cardio-180)/120));
+    blocks.push(['Intervalos de marcha',pairs*120,pairs,0,
+      [light?'Marcha cómoda':'Marcha activa sin impacto','Marcha suave de recuperación'],'emom']);
+    cardio-=pairs*120;
+  }
+  if(cardio>=120){
+    const brisk=fatLoss && !light;
+    blocks.push([brisk?'Cardio moderado':'Actividad suave',cardio,1,0,[
+      brisk?'Marcha a paso vivo · mantén un ritmo que te permita hablar':'Marcha cómoda o movilidad suave a tu ritmo'
+    ],'rounds']);
+  }
+  blocks.push(['Vuelta a la calma',cool+(cardio<120?cardio:0),1,0,['Caminata suave y respiración tranquila'],'rounds']);
   return {plan:{title:goal+' · '+minutes+' min · '+(light?'Suave':level),blocks},reps};
 }
+const calendarPrompt='Devuélveme mi plan de entrenamiento de los próximos 7 días para AXIOM. Conserva los ejercicios, cargas, tiempos y descansos de mi plan. Responde solo con JSON válido, sin Markdown. Usa {"sessions":[{"date":"AAAA-MM-DD","title":"Nombre","blocks":[["Bloque",600,3,60,["Ejercicio · 8 reps · 10 kg"],"rounds"]]}]}. Sustituye el ejemplo por fechas reales y mi plan. Una sesión por fecha, sin días de descanso. Cada bloque lleva nombre, duración en segundos (1–7200), rondas (1–200), descanso en segundos (0–600), lista de textos de ejercicios y modo (rounds, emom, for_time o amrap). Todos los números deben ser enteros. Máximo 30 bloques por sesión.';
+function importSchedule(sessions){
+  if(!Array.isArray(sessions)||!sessions.length||sessions.length>366) throw Error('Se esperan entre 1 y 366 sesiones.');
+  const dates=new Set();
+  const incoming=sessions.map(p=>{
+    if(!validPlan(p)||!p.title.trim()||typeof p.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||
+      localDay(new Date(p.date+'T12:00:00'))!==p.date||dates.has(p.date)||
+      p.blocks.some(b=>!b[5]||b[4].some(v=>!v.trim()))) throw Error('Revisa fechas, bloques y sesiones duplicadas. No se ha importado el calendario.');
+    dates.add(p.date);
+    return {date:p.date,title:p.date+' · '+p.title.trim(),blocks:p.blocks};
+  });
+  const current=plans();
+  const changed=current.filter(p=>dates.has(p.date)&&!incoming.some(q=>JSON.stringify(q)===JSON.stringify(p)));
+  if(changed.length&&!confirm('¿Sustituir las sesiones guardadas en '+changed.map(p=>p.date).join(', ')+'? Tu sesión en curso se conserva.'))return;
+  const next=current.filter(p=>!dates.has(p.date)).concat(incoming.sort((a,b)=>a.date.localeCompare(b.date)));
+  localStorage.setItem(planKey,JSON.stringify(next));
+  mirrorWrite();
+  dashboard();
+  showPage('home');
+  $('scheduleNotice').textContent=incoming.length+' sesiones programadas · '+incoming[0].date+' — '+incoming[incoming.length-1].date;
+}
+$('calendarText').value=calendarPrompt;
+$('copyCalendar').onclick=async()=>{
+  try{await navigator.clipboard.writeText(calendarPrompt);$('copyState').textContent='Instrucciones copiadas'}
+  catch{$('calendarText').select();$('copyState').textContent='Copia el texto seleccionado.'}
+};
+
+function localDay(now){
+  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
+}
+function dailySession(now=new Date()){
+  const profile=athleteData(), panel=$('dailyCard');
+  panel.replaceChildren();
+  panel.hidden=true;
+  if(profile.daily==='off') return;
+  if(!profile.daily && !plans().some(p=>p.date)){
+    panel.hidden=false;
+    add(panel,'small','AXIOM / SESIÓN AUTOMÁTICA').className='eyebrow';
+    const setup=add(panel,'button','Configurar una vez en mi perfil');
+    setup.onclick=()=>showPage('athlete');
+    return;
+  }
+  const day=weekNames[(now.getDay()+6)%7];
+  const stamp=localDay(now);
+  panel.hidden=false;
+  add(panel,'small','HOY / '+day.toUpperCase()).className='eyebrow';
+  const saved=plans();
+  let plan=saved.find(p=>p.date===stamp);
+  const existing=saved.find(p=>p.autoDate===stamp);
+  if(!plan && profile.daily!=='auto'){
+    const next=saved.filter(p=>typeof p.date==='string' && p.date>stamp).sort((a,b)=>a.date.localeCompare(b.date))[0];
+    if(next) add(panel,'p','Sin sesión hoy. Próxima sesión · '+next.title);
+    else if(saved.some(p=>p.date)) add(panel,'p','Calendario terminado. Importa tu próximo plan.');
+    else panel.hidden=true;
+    return;
+  }
+  if(!plan && profile.days.length && !profile.days.includes(day)){
+    add(panel,'h3','Descanso programado');
+    return;
+  }
+  const prefix='AXIOM · '+stamp+' · ';
+  const signature=JSON.stringify(['6.1.3',profile.goal,profile.minutes,profile.gear,profile.level,profile.excluded,favorites()]);
+  if(!plan && existing && (existing.signature===signature || title===existing.title ||
+      getHistory().some(h=>h.title===existing.title))) plan=existing;
+  if(!plan){
+    const rows=trainingLog(getHistory(),now);
+    const high=rows.filter(r=>now-r.date<24*3600000 && r.rpe>=9).length;
+    const recent=rows.filter(r=>now-r.date<24*3600000);
+    const result=makeSession(rows,{...profile,energy:high>=2 || recent.length>=12?'Baja':'Normal'},now);
+    if(result.error){ add(panel,'p',result.error);return }
+    plan=result.plan;
+    plan.title=prefix+plan.title;
+    plan.autoDate=stamp;
+    plan.signature=signature;
+    try{
+      const updated=saved.filter(p=>p.autoDate!==stamp);
+      updated.push(plan);
+      localStorage.setItem(planKey,JSON.stringify(updated));
+      mirrorWrite();
+    }
+    catch{add(panel,'p','No se pudo guardar la sesión de hoy. Comprueba el espacio disponible.');return}
+  }
+  add(panel,'h3',plan.date?plan.title.slice(13):plan.title.slice(prefix.length));
+  const finished=getHistory().some(h=>h.title===plan.title && h.flow?.length && h.flow.every(f=>f.status==='done'));
+  if(finished || (title===plan.title && completed()===B.length)){
+    add(panel,'p','Sesión de hoy completada');
+    return;
+  }
+  const exercises=(plan.date?plan.blocks:plan.blocks.slice(1,-1)).flatMap(b=>b[4]).map(v=>v.split(' · ')[0]);
+  add(panel,'p',exercises.join(' · '));
+  if(exercises.some(n=>profile.excluded.includes(n)) || plan.blocks.some(b=>b[4].some(v=>profile.excluded.includes(lookup(v)?.name)))){
+    add(panel,'p','Esta sesión incluye ejercicios excluidos. Revisa tu plan antes de entrenar.');
+    return;
+  }
+  if(plan.autoDate){
+    const detail=add(panel,'details');
+    add(detail,'summary','Ver bloques y cargas orientativas');
+    const history=trainingLog(getHistory(),now);
+    for(const [label,seconds,rounds,rest,list,kind] of plan.blocks){
+      add(detail,'p',label+' · '+fmt(seconds)+' en total');
+      if(rounds>1 || kind!=='rounds') add(detail,'small',formatGuide(seconds,rounds,rest,kind));
+      for(const entry of list){
+        add(detail,'small',entry);
+        const x=lookup(entry);
+        if(rest && x && x.equipment!=='Peso corporal' && x.name!=='Farmer Carry'){
+          add(detail,'small',loadGuide(history.filter(r=>r.name===x.name),parseInt(entry.split(' · ')[1],10)||8));
+        }
+      }
+    }
+  }
+  if(title!==plan.title && hasProgress() && completed()<B.length){
+    add(panel,'small','Guardada en tus rutinas. Tu entrenamiento en curso sigue activo.');
+    return;
+  }
+  const button=add(panel,'button',title===plan.title?'Ver sesión de hoy':'Entrenar hoy');
+  button.className='primary';
+  button.onclick=()=>title===plan.title?showPage('train'):launch(plan);
+}
+let lastCalendarDay='';
+function refreshDay(){
+  if(!mirrorReady || document.hidden) return;
+  if(lastCalendarDay!==localDay(new Date())) dashboard();
+}
+document.addEventListener('visibilitychange',refreshDay);
+window.addEventListener('pageshow',refreshDay);
+setInterval(refreshDay,30000);
+
 const profileKey = 'axiom-coach-v1';
 function add(parent,tag,value='') {
   const el=document.createElement(tag);
@@ -554,43 +856,165 @@ function profileValues() {
   values.minutes=Number(values.minutes);
   return values;
 }
+const weekNames=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+function athleteData(){
+  const data=readProfile();
+  const names=list=>Array.isArray(list)?list.filter(n=>LIB.some(x=>x.name===n)):[];
+  return {
+    ...data,
+    excluded:names(data.excluded),
+    days:weekNames.filter(d=>Array.isArray(data.days)&&data.days.includes(d)),
+    marks:Array.isArray(data.marks)?data.marks.filter(m=>m&&typeof m.event==='string'&&typeof m.result==='string'):[]
+  };
+}
+function athleteSummary(){
+  const data=athleteData();
+  $('profileBrief').textContent=data.days.length?data.days.length+' días · '+data.minutes+' min':'Configurar →';
+  $('homePage').querySelector('.welcome h2').textContent='Hola, '+(data.nickname||'José');
+  const today=weekNames[(new Date().getDay()+6)%7];
+  $('coachAgenda').textContent=[
+    data.days.length?(data.days.includes(today)?'Hoy tienes entrenamiento previsto.':'Hoy no estaba previsto entrenar.'):'',
+    data.days.join(' · '),data.target||'',
+    data.excluded.length?'Ejercicios excluidos: '+data.excluded.length:''
+  ].filter(Boolean).join(' ');
+}
+function editAthlete(){
+  const form=$('athleteForm'), data=athleteData();
+  form.elements.daily.value=data.daily||'auto';
+  const preferred=new Set(favorites()), avoided=new Set(data.excluded);
+  $('profileStatus').textContent='';
+  for(const key of ['age','height','weight','target','nickname','notes']) form.elements[key].value=data[key]??'';
+  $('baseChoices').replaceChildren();
+  for(const source of $('preferences').querySelectorAll('select:not([name=energy])')){
+    const field=source.cloneNode(true);
+    field.value=source.value;
+    add($('baseChoices'),'label',source.parentElement.firstChild.textContent).append(field);
+  }
+  $('trainingDays').replaceChildren();
+  const chosen=()=>[...$('trainingDays').querySelectorAll('[aria-pressed=true]')].map(b=>b.title);
+  function count(){ $('dayCount').textContent=chosen().length+' de 7' }
+  weekNames.forEach((day,i)=>{
+    const b=add($('trainingDays'),'button','LMXJVSD'[i]);
+    b.type='button';
+    b.title=day;
+    b.setAttribute('aria-label',day);
+    b.setAttribute('aria-pressed',String(data.days.includes(day)));
+    b.onclick=()=>{b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));count();dirty()};
+  });
+  count();
+  function dirty(){ $('profileStatus').textContent='Cambios sin guardar' }
+  form.oninput=dirty;
+  function showMoves(){
+    $('moveList').replaceChildren();
+    for(const [group,title] of [[preferred,'★ Favoritos'],[avoided,'Excluidos']]){
+      if(group.size) add($('moveList'),'p',title);
+      for(const name of group){
+        const button=add($('moveList'),'button',name+'  ×');
+        button.type='button';
+        button.setAttribute('aria-label','Quitar '+name+' de '+title);
+        button.onclick=()=>{group.delete(name);showMoves();dirty()};
+      }
+    }
+  }
+  showMoves();
+  for(const [id,to,from] of [['prefer',preferred,avoided],['avoid',avoided,preferred]]){
+    $(id).onclick=()=>{const name=$('pickMove').value;from.delete(name);to.add(name);showMoves();dirty()};
+  }
+  $('benchmarks').replaceChildren();
+  function mark(m={}){
+    const row=add($('benchmarks'),'article');
+    for(const [key,label,example] of [['event','Prueba','Sentadilla o 5 km'],['result','Marca con unidad','80 kg × 5 o 25 min']]){
+      const input=add(add(row,'label',label),'input');
+      input.required=true;
+      input.pattern='.*\\S.*';
+      input.maxLength=80;
+      input.placeholder=example;
+      input.value=m[key]||'';
+    }
+    const remove=add(row,'button','Quitar marca');
+    remove.type='button';
+    remove.onclick=()=>{row.remove();dirty()};
+  }
+  data.marks.forEach(mark);
+  $('addMark').onclick=()=>{mark();dirty();$('benchmarks').lastChild.querySelector('input').focus()};
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const profile=Object.fromEntries(new FormData(form));
+    for(const k of ['age','height','weight','minutes']) if(profile[k]) profile[k]=Number(profile[k]);
+    profile.nickname=profile.nickname.trim();
+    profile.days=chosen();
+    profile.excluded=[...avoided];
+    profile.marks=[...$('benchmarks').children].map(row=>{
+      const [event,result]=[...row.querySelectorAll('input')].map(i=>i.value.trim());
+      return {event,result};
+    });
+    try {
+      const old=localStorage.getItem(profileKey);
+      localStorage.setItem(profileKey,JSON.stringify(profile));
+      try {localStorage.setItem(favKey,JSON.stringify([...preferred]))}
+      catch(err){if(old===null)localStorage.removeItem(profileKey);else localStorage.setItem(profileKey,old);throw err}
+    } catch {
+      $('profileStatus').textContent='No se pudo guardar. Comprueba el espacio disponible.';
+      return;
+    }
+    for(const field of $('preferences').querySelectorAll('select:not([name=energy])')) field.value=profile[field.name];
+    $('proposal').replaceChildren();
+    library();
+    athleteSummary();
+    dashboard();
+    $('profileStatus').textContent='Perfil guardado';
+    const go=add($('profileStatus'),'button','Preparar entrenamiento →');
+    go.type='button';
+    go.onclick=()=>showPage('coach');
+  };
+}
+
 function setupCoach() {
+  for(const name of LIB.map(x=>x.name).sort()) $('pickMove').add(new Option(name,name));
   const previous=readProfile();
   for(const [key,label,options] of [
-    ['goal','Objetivo',['Fuerza','Hipertrofia','Resistencia']],
-    ['minutes','Minutos',[35,20,50]],
+    ['goal','Objetivo',['Fuerza','Hipertrofia','Resistencia','HYROX','Perder grasa']],
+    ['minutes','Minutos',[20,35,50,60]],
     ['gear','Equipo',['Gimnasio','Mancuernas','Peso corporal']],
-    ['level','Nivel',['Inicial','Intermedio']],
+    ['level','Nivel',['Inicial','Intermedio','Avanzado']],
     ['energy','Energía hoy',['Normal','Baja']]
   ]) {
     const field=add(add($('preferences'),'label',label),'select');
     field.name=key;
     for(const option of options) field.add(new Option(option,option));
+    if(key==='minutes') field.value='35';
     if(key!=='energy' && options.includes(previous[key])) field.value=previous[key];
     field.onchange=()=>{
       const {energy,...prefs}=profileValues();
       $('proposal').replaceChildren();
-      localStorage.setItem(profileKey,JSON.stringify(prefs));
+      localStorage.setItem(profileKey,JSON.stringify({...readProfile(),...prefs}));
     };
   }
   $('track').add(new Option('Todos los ejercicios',''));
   for(const x of LIB.map(x=>x.name).sort()) $('track').add(new Option(x,x));
   for(const id of ['spanMode','measure','track']) $(id).onchange=refreshCoach;
+  let variation=0;
   $('buildSession').onclick=()=>{
-    const root=$('proposal'), rows=trainingLog(getHistory()), profile=profileValues();
-    const {plan,reps}=makeSession(rows,profile,new Date());
+    const root=$('proposal'), rows=trainingLog(getHistory()), profile={...athleteData(),...profileValues()};
+    const {plan,reps,error}=makeSession(rows,profile,new Date(),variation);
     root.replaceChildren();
+    if(error){add(root,'p',error);return}
+    if(profile.notes) add(root,'small','Revisa tus limitaciones antes de empezar. Solo se aplican las exclusiones seleccionadas.');
+    if(profile.goal==='Perder grasa') add(root,'small','Combina fuerza y actividad aeróbica a un ritmo sostenible.');
+    if(profile.goal==='HYROX') add(root,'small','Circuito de preparación general para HYROX. Adapta el ritmo a tu nivel.');
     add(root,'h3',plan.title);
-    for(const [title,seconds,rounds,rest,list] of plan.blocks) {
+    for(const [title,seconds,rounds,rest,list,kind] of plan.blocks) {
       const card=add(root,'article');
-      add(card,'strong',title+' · '+seconds/60+' min');
-      if(rest) add(card,'small',rounds+' rondas · '+rest+' s de descanso');
+      add(card,'strong',title+' · '+fmt(seconds)+' en total');
+      if(rounds>1 || kind!=='rounds') add(card,'small',formatGuide(seconds,rounds,rest,kind));
       for(const v of list) {
         add(card,'p',v);
         const x=lookup(v);
-        if(rest && x && x.equipment!=='Peso corporal') add(card,'small',loadGuide(rows.filter(r=>r.name===x.name),reps));
+        if(rest && x && x.name!=='Farmer Carry' && x.equipment!=='Peso corporal') add(card,'small',loadGuide(rows.filter(r=>r.name===x.name),reps));
       }
     }
+    const another=add(root,'button','Probar otra combinación');
+    another.onclick=()=>{variation++;$('buildSession').click();$('buildSession').scrollIntoView()};
     const savePlan=add(root,'button','Guardar rutina');
     savePlan.onclick=()=>{storePlan(plan);savePlan.textContent='Guardada en Inicio';savePlan.disabled=true};
     add(root,'small','Duración orientativa. Descansa más si lo necesitas y detente si sientes dolor.');
@@ -655,5 +1079,5 @@ function refreshCoach() {
 }
 setupCoach();
 
-async function boot(){const prior=await openMirror();try{if(prior){if(!localStorage.getItem(key)&&prior.session){const recovered=JSON.parse(prior.session);if(recovered.plan&&validPlan(recovered.plan)){localStorage.setItem(key,prior.session);s=recovered;B=s.plan.blocks;title=s.plan.title;initFlow()}}if(!localStorage.getItem(planKey)&&prior.plans)localStorage.setItem(planKey,prior.plans)}}catch{}mirrorReady=true;dashboard();showPage(sessionStorage.getItem('axiomPage')||'home');render();save();receiveLink();}boot();window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});setInterval(tick,200);
-</script><script>(()=>{const status=document.getElementById('pwaStatus');const check=async()=>{document.getElementById('installStatus').textContent=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'Abierta como aplicación instalada':'Abierta en navegador';try{if(!('serviceWorker' in navigator))throw Error('Service Worker no disponible');const existing=navigator.onLine ? null : await navigator.serviceWorker.getRegistration('./');const reg=existing ?? await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});const controller=navigator.serviceWorker.controller;if(controller&&!window.updateListener){window.updateListener=true;navigator.serviceWorker.addEventListener('controllerchange',()=>{document.getElementById('updateStatus').hidden=false})}document.getElementById('updateNow').onclick=()=>location.reload();if(navigator.onLine)await reg.update().catch(()=>{});const cache=await caches.open('gainmode-training-v6.0.0');const assets=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];const hits=await Promise.all(assets.map(a=>cache.match(new URL(a,location.href))));status.textContent=hits.every(Boolean)&&navigator.serviceWorker.controller?'Archivos offline preparados · '+(navigator.onLine?'Con conexión':'Sin conexión'):'Preparando archivos offline. Espera y vuelve a comprobar.';}catch(e){status.textContent='Offline no confirmado: '+e.message;}};document.getElementById('offlineCheck').onclick=()=>{status.textContent='Comprobando…';check()};if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',check);window.addEventListener('online',check);window.addEventListener('offline',check);check();})();</script></body></html>
+async function boot(){const prior=await openMirror();try{if(prior){if(!localStorage.getItem(key)&&prior.session){const recovered=parseTrainingData(prior.session);if(recovered.plan&&validPlan(recovered.plan)){localStorage.setItem(key,prior.session);s=recovered;B=s.plan.blocks;title=s.plan.title;initFlow()}}if(!localStorage.getItem(planKey)&&prior.plans)localStorage.setItem(planKey,prior.plans)}}catch{}mirrorReady=true;dashboard();showPage(sessionStorage.getItem('axiomPage')||'home');render();save();receiveLink();}boot();window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});setInterval(tick,200);
+</script><script>(()=>{const status=document.getElementById('pwaStatus');const check=async()=>{document.getElementById('installStatus').textContent=(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'Abierta como aplicación instalada':'Abierta en navegador';try{if(!('serviceWorker' in navigator))throw Error('Service Worker no disponible');const existing=navigator.onLine ? null : await navigator.serviceWorker.getRegistration('./');const reg=existing ?? await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});const controller=navigator.serviceWorker.controller;if(controller&&!window.updateListener){window.updateListener=true;navigator.serviceWorker.addEventListener('controllerchange',()=>{document.getElementById('updateStatus').hidden=false})}document.getElementById('updateNow').onclick=()=>location.reload();if(navigator.onLine)await reg.update().catch(()=>{});const cache=await caches.open('gainmode-training-v6.1.3');const assets=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];const hits=await Promise.all(assets.map(a=>cache.match(new URL(a,location.href))));status.textContent=hits.every(Boolean)&&navigator.serviceWorker.controller?'Archivos offline preparados · '+(navigator.onLine?'Con conexión':'Sin conexión'):'Preparando archivos offline. Espera y vuelve a comprobar.';}catch(e){status.textContent='Offline no confirmado: '+e.message;}};document.getElementById('offlineCheck').onclick=()=>{status.textContent='Comprobando…';check()};if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('controllerchange',check);window.addEventListener('online',check);window.addEventListener('offline',check);check();})();</script></body></html>
