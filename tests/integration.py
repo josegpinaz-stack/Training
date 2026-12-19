@@ -229,4 +229,27 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       }
       return 'timers OK';
     }"""))
+    print(p.evaluate("""async()=>{
+      const check=(v,msg)=>{if(!v)throw Error(msg)};
+      const exercise='DB Row · 8 reps · 12 kg · descanso 60 s';
+      const mixed=['Rondas',600,3,60,[exercise,'Descanso 60 s','30 s de recuperación','Rest 1 min','Pausa · 45 s'],'rounds'];
+      selectPlan({title:'Scroll',blocks:[mixed,['Descanso',60,1,0,['Soltar brazos · 0 kg'],'rounds'],mixed]},'train');
+      check($('ex').querySelectorAll('.recovery').length===12,'rest rows');
+      check(!document.querySelector('.recovery input, .recovery details'),'rest fields');
+      check($('ex').querySelectorAll('.series-card').length===3 && !s.sets['0-1'],'exercise fields');
+      s.rest=60;tick();
+      for(const y of [300,600,document.body.scrollHeight]){
+        window.scrollTo(0,y);
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        check(scrollY>0 && Math.abs($('timerBar').getBoundingClientRect().top)<1,'sticky');
+        check($('rest').textContent.includes('01:00') && $('clock').getBoundingClientRect().top>=0,'countdown');
+      }
+      viewing=1;renderNav();
+      check($('review').querySelector('.recovery') && !$('review').querySelector('input'),'rest block');
+      viewing=2;renderNav();
+      check(!$('review').querySelector('.recovery input'),'review');
+      showPage('home');
+      check(!$('timerBar').getClientRects().length,'hidden timer');
+      return 'sticky and rest OK';
+    }"""))
     assert not errors,errors
