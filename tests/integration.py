@@ -150,8 +150,14 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
     p.locator('#proposal').get_by_text('Guardar rutina',exact=True).click()
     p.locator('#proposal button').last.click()
     assert p.locator('#activeBlock').is_visible()
-    p.once('dialog',lambda dialog: dialog.accept())
-    p.click('#next')
+    p.evaluate("window.confirm=()=>false;alertPrefs.countdown=false;s.sound=false")
+    p.tap('#start')
+    p.tap('#lap')
+    assert p.evaluate('s.r===1')
+    p.tap('#next')
+    assert p.locator('#finishPrompt').is_visible()
+    p.tap('#finishBlock')
+    assert p.evaluate('s.i===1 && s.records[0].rounds===1')
     assert 'por ronda' in p.locator('#clockLabel').inner_text()
     assert p.locator('#clock').inner_text() in p.locator('#clockLabel').inner_text()
     print(p.evaluate("""()=>{
@@ -252,4 +258,40 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as pw:
       check(!$('timerBar').getClientRects().length,'hidden timer');
       return 'sticky and rest OK';
     }"""))
+    p.evaluate("""()=>{
+      viewing=null;s.e=0;s.rest=0;s.t=null;s.r=0;alertPrefs.countdown=false;s.sound=false;
+      showPage('train');render();
+    }""")
+    for width in [320,390,430]:
+        p.set_viewport_size(dict(width=width,height=740))
+        def positions():
+            return p.evaluate("""()=>[...document.querySelectorAll('#timerActions button')].map(b=>{
+              const {x,y,width,height}=b.getBoundingClientRect();
+              if(height<44 || b.scrollWidth>b.clientWidth || x+width>innerWidth)throw Error('button size '+b.id);
+              return [x,y,width,height];
+            })""")
+        p.evaluate('window.scrollTo(0,0)')
+        before=positions()
+        assert len(before)==4
+        p.evaluate('window.scrollTo(0,document.body.scrollHeight)')
+        p.wait_for_timeout(100)
+        assert before==positions()
+        p.click('#start',timeout=2000)
+        p.click('#lap',timeout=2000)
+        assert p.locator('#skip').is_visible()
+        assert before==positions()
+        p.click('#skip')
+        p.click('#pause')
+        assert before==positions()
+        p.click('#start')
+        p.click('#pause')
+        p.tap('#next')
+        p.tap('#cancelFinish')
+        assert p.evaluate('s.i===0 && s.r===1')
+        p.evaluate('s.e=0;s.r=0;s.rest=0;render()')
+    for _ in range(3):
+        p.tap('#next')
+        p.tap('#finishBlock')
+    assert p.evaluate("s.i===B.length && getHistory().some(h=>h.title==='Scroll')")
+    print('fixed controls OK')
     assert not errors,errors
